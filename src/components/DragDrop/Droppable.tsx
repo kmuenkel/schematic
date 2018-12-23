@@ -74,11 +74,7 @@ const dropTargetSpec: DropTargetSpec<Props> = {
           props.gridSize
         );
 
-        const element: Element = new (Plugins as { [clazz: string]: any })[item.kind](
-          item.kind,
-          actualPosition,
-          item.size
-        );
+        const element: Element = new (Plugins as { [clazz: string]: any })[item.kind]();
         element.bounds = { ...element.bounds, ...actualPosition };
         props.create(element);
       }
