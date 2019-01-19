@@ -1,40 +1,20 @@
-import React, { Component } from 'react';
-import styled from 'styled-components';
+import React, { SFC } from 'react';
 import Element from './../../Element';
-import Boundary from '../../geo/Boundary';
 
 class Attribute extends Element {
-  bounds: Boundary = { ...this.bounds, height: 30 };
-
   constructor(public name: string = ' + attribute : Type') {
     super(name);
+    this.bounds = { ...this.bounds, height: 30 };
   }
 }
 
-const Background = styled.rect``;
-
-const Container = styled.svg`
-  overflow: visible;
-
-  ${Background} {
-    fill: ${({ theme }) => theme.background || 'none'};
-  }
-`;
-
-export class AttributeComponent extends Component<Props> {
-  render() {
-    const { element, children } = this.props;
-    const { width, height } = element.bounds;
-    return (
-      <Container width={width} height={height}>
-        <Background width="100%" height="100%" stroke="none" />
-        <text x={20} y="50%" dominantBaseline="middle">
-          {element.name}
-        </text>
-      </Container>
-    );
-  }
-}
+export const AttributeComponent: SFC<Props> = ({ element }) => (
+  <g>
+    <text x={20} y="50%" dominantBaseline="middle">
+      {element.name}
+    </text>
+  </g>
+);
 
 interface Props {
   element: Attribute;
