@@ -9,9 +9,7 @@ import { I18nContext } from '../../../components/i18n/i18n-context';
 import { localized } from '../../../components/i18n/localized';
 import { ModelState } from '../../../components/store/model-state';
 import { styled } from '../../../components/theme/styles';
-import { UMLElement } from '../../../services/uml-element/uml-element';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
-import { AsyncDispatch } from '../../../utils/actions/actions';
 import { UMLPetriNetPlace } from './uml-petri-net-place';
 import { Body } from '../../../components/controls/typography/typography';
 
@@ -22,10 +20,8 @@ interface OwnProps {
 type StateProps = {};
 
 interface DispatchProps {
-  create: typeof UMLElementRepository.create;
   update: typeof UMLElementRepository.update;
   delete: typeof UMLElementRepository.delete;
-  getById: (id: string) => UMLElement | null;
 }
 
 type Props = OwnProps & StateProps & DispatchProps & I18nContext;
@@ -33,10 +29,8 @@ type Props = OwnProps & StateProps & DispatchProps & I18nContext;
 const enhance = compose<ComponentClass<OwnProps>>(
   localized,
   connect<StateProps, DispatchProps, OwnProps, ModelState>(null, {
-    create: UMLElementRepository.create,
     update: UMLElementRepository.update,
     delete: UMLElementRepository.delete,
-    getById: (UMLElementRepository.getById as any) as AsyncDispatch<typeof UMLElementRepository.getById>,
   }),
 );
 
