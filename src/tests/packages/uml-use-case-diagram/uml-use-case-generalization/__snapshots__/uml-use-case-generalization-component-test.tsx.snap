@@ -6,7 +6,7 @@ exports[`render the uml-use-case-generalization-component 1`] = `
     <svg>
       <g>
         <marker
-          id="marker-00b334dd-3320-4515-905f-0c6efe80201c"
+          id="marker-516e57ef-ae31-4311-8d9d-2aeb6c97f924"
           markerHeight="30"
           markerUnits="strokeWidth"
           markerWidth="22"
@@ -24,7 +24,7 @@ exports[`render the uml-use-case-generalization-component 1`] = `
         </marker>
         <polyline
           fill="none"
-          marker-end="url(#marker-00b334dd-3320-4515-905f-0c6efe80201c)"
+          marker-end="url(#marker-516e57ef-ae31-4311-8d9d-2aeb6c97f924)"
           points="0 0,100 100"
           stroke="black"
           stroke-width="1"
