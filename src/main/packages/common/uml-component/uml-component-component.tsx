@@ -11,9 +11,6 @@ export const UMLComponentComponent: FunctionComponent<Props> = ({ element, child
       strokeColor={element.strokeColor}
       fillColor={fillColor || element.fillColor}
     />
-    <Text fill={element.textColor} y={'25px'} dominantBaseline="auto">
-      {element.name}
-    </Text>
     <g transform={`translate(${element.bounds.width - 31}, 7)`}>
       <ThemedPath
         d="M 4.8 0 L 24 0 L 24 24 L 4.8 24 L 4.8 19.2 L 0 19.2 L 0 14.4 L 4.8 14.4 L 4.8 9.6 L 0 9.6 L 0 4.8 L 4.8 4.8 Z"
@@ -30,6 +27,16 @@ export const UMLComponentComponent: FunctionComponent<Props> = ({ element, child
         strokeMiterlimit="10"
       />
     </g>
+    <Text fill={element.textColor}>
+      {element.stereotype && (
+        <tspan x="50%" dy={-8} textAnchor="middle" fontSize="85%">
+          {`«${element.stereotype}»`}
+        </tspan>
+      )}
+      <tspan x="50%" dy={element.stereotype ? 18 : 10} textAnchor="middle">
+        {element.name}
+      </tspan>
+    </Text>
     {children}
   </g>
 );
