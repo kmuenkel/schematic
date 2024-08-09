@@ -11,6 +11,7 @@ import { styled } from '../../../components/theme/styles';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { AsyncDispatch } from '../../../utils/actions/actions';
 import { IUMLDeploymentNode, UMLDeploymentNode } from './uml-deployment-node';
+import { StereotypeToggle } from '../../../components/controls/stereotype-toggle/stereotype-toggle';
 
 const Flex = styled.div`
   display: flex;
@@ -38,6 +39,7 @@ class DeploymentNodeUpdate extends Component<Props, State> {
           <Flex>
             <Textfield value={element.name} onChange={this.onRename} autoFocus />
             <ColorButton onClick={this.toggleColor} />
+            <StereotypeToggle value={element.displayStereotype} onChange={this.onStereotypeVisibilityToggle} />
             <Button color="link" tabIndex={-1} onClick={() => this.props.delete(element.id)}>
               <TrashIcon />
             </Button>
@@ -54,7 +56,7 @@ class DeploymentNodeUpdate extends Component<Props, State> {
         <section>
           <Divider />
           <Flex>
-            <Textfield value={element.stereotype} onChange={this.onUpdate} />
+            <Textfield value={element.stereotype} onChange={this.onStereotypeRename} />
           </Flex>
         </section>
       </div>
@@ -66,7 +68,13 @@ class DeploymentNodeUpdate extends Component<Props, State> {
     update<IUMLDeploymentNode>(element.id, { name: value });
   };
 
-  private onUpdate = (value: string) => {
+  private onStereotypeVisibilityToggle = () => {
+    const { element, update } = this.props;
+    const newVisibilityValue = !element.displayStereotype;
+    update<IUMLDeploymentNode>(element.id, { displayStereotype: newVisibilityValue });
+  };
+
+  private onStereotypeRename = (value: string) => {
     const { element, update } = this.props;
     update<IUMLDeploymentNode>(element.id, { stereotype: value });
   };
