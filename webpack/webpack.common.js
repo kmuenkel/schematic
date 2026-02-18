@@ -16,7 +16,7 @@ const appVersion = require('../package.json').version;
 const outputDir = path.resolve(__dirname, '../dist');
 
 export default {
-  entry: './public/index.ts',
+  // entry: './public/index.ts',
   output: {
     path: outputDir,
     filename: '[name].js',
@@ -50,6 +50,16 @@ export default {
       {
         test: /\.css$/,
         use: ['style-loader', 'css-loader'],
+      },
+      {
+        test: /\.jsx?$/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            exclude: /node_modules/,
+            presets: ['@babel/preset-react'],
+          },
+        },
       },
     ],
   },
