@@ -11,6 +11,7 @@ export const mainConfig: Configuration = {
   entry: './src/electron/index.ts',
   // entry: './src/main/index.ts',
   // entry: './lib/es5/index.js',
+  // entry: './public/index.ts',
   // Put your normal webpack config below here
   module: {
     rules,

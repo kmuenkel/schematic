@@ -9,7 +9,8 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
 
 import { mainConfig } from './webpack.main.config';
-import { rendererConfig } from './webpack.renderer.config';
+// import { rendererConfig } from './webpack.renderer.config';
+import rendererConfig from './webpack/webpack.prod';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -25,13 +26,17 @@ const config: ForgeConfig = {
         config: rendererConfig,
         entryPoints: [
           {
-            html: './src/electron/index.html',
-            js: './src/electron/renderer.ts',
+            // html: './src/electron/index.html',
+            html: './public/index.html.ejs',
+            // js: './src/electron/renderer.ts',
+            // js: './src/electron/sample.jsx',
+            js: './public/index.ts',
             name: 'main_window',
             preload: {
               js: './src/electron/preload.ts',
             },
           },
+          // nodeIntegration: true,
         ],
       },
     }),
