@@ -10,7 +10,7 @@
     "email": "krusche@tum.de",
     "url": "https://aet.cit.tum.de/krusche"
   },
-  "main": "lib/es5/index.js",
+  "main": ".webpack/main",
   "module": "lib/es6/index.js",
   "typings": "lib/es6/index.d.ts",
   "exports": {
@@ -28,10 +28,9 @@
     "node": ">=24.7.0",
     "npm": ">=11.5.1"
   },
-  "type": "module",
   "scripts": {
     "postinstall": "husky",
-    "start": "webpack serve --config ./webpack/webpack.dev.js",
+    "serve": "webpack serve --config ./webpack/webpack.dev.js",
     "build": "rm -rf dist && webpack --config ./webpack/webpack.prod.js",
     "lint": "npm run lint:ts && npm run lint:css",
     "lint:ts": "eslint \"src/main/**/*.{ts,tsx,js,jsx}\"",
@@ -49,7 +48,11 @@
     "docs:copy-api": "cp lib/es6/apollon-editor.d.ts lib/es6/typings.d.ts lib/es6/compat/helpers.d.ts docs/user/api && cp lib/es6/packages/diagram-type.d.ts docs/dev/api",
     "docs:prepare": "npm run docs:copy-api && cd docs && pip3 install -r requirements.txt",
     "docs:build": "cd docs && make clean && make html",
-    "docs:watch": "npm run docs:build && serve -p 8088 docs/build/html & chokidar \"docs/source/**/*\" \"docs/images/**/*\" -c \"npm run docs:build\""
+    "docs:watch": "npm run docs:build && serve -p 8088 docs/build/html & chokidar \"docs/source/**/*\" \"docs/images/**/*\" -c \"npm run docs:build\"",
+    "start": "electron-forge start",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "publish": "electron-forge publish"
   },
   "husky": {
     "hooks": {
@@ -73,7 +76,8 @@
     "redux-thunk": "2.4.2",
     "rxjs": "7.8.2",
     "styled-components": "5.3.11",
-    "tslib": "2.8.1"
+    "tslib": "2.8.1",
+    "electron-squirrel-startup": "^1.0.1"
   },
   "overrides": {
     "@babel/runtime": "7.28.6",
@@ -131,6 +135,19 @@
     "webpack": "5.104.1",
     "webpack-cli": "6.0.1",
     "webpack-dev-server": "5.2.3",
-    "webpack-merge": "6.0.1"
+    "webpack-merge": "6.0.1",
+    "@electron-forge/cli": "^7.11.1",
+    "@electron-forge/maker-deb": "^7.11.1",
+    "@electron-forge/maker-rpm": "^7.11.1",
+    "@electron-forge/maker-squirrel": "^7.11.1",
+    "@electron-forge/maker-zip": "^7.11.1",
+    "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
+    "@electron-forge/plugin-fuses": "^7.11.1",
+    "@electron-forge/plugin-webpack": "^7.11.1",
+    "@electron/fuses": "^1.8.0",
+    "@vercel/webpack-asset-relocator-loader": "^1.7.3",
+    "electron": "40.4.1",
+    "eslint-plugin-import": "^2.32.0",
+    "node-loader": "^2.1.0"
   }
 }
