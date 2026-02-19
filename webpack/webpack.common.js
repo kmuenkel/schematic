@@ -16,7 +16,7 @@ const appVersion = require('../package.json').version;
 const outputDir = path.resolve(__dirname, '../dist');
 
 export default {
-  // entry: './public/index.ts',
+  entry: './public/index.ts',
   output: {
     path: outputDir,
     filename: '[name].js',
