@@ -77,6 +77,7 @@ export default {
   plugins: [
     new CircularDependencyPlugin({ exclude: /node_modules/ }),
     new HtmlWebpackPlugin({
+      // inject: true,
       template: './public/index.html.ejs',
       xhtml: true,
       version: appVersion,
