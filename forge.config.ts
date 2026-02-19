@@ -28,9 +28,9 @@ const config: ForgeConfig = {
           {
             // html: './src/electron/index.html',
             html: './public/index.html.ejs',
-            // js: './src/electron/renderer.ts',
+            js: './src/electron/renderer.ts',
             // js: './src/electron/sample.jsx',
-            js: './public/index.ts',
+            // js: './public/index.ts',
             name: 'main_window',
             preload: {
               js: './src/electron/preload.ts',

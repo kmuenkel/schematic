@@ -26,11 +26,8 @@
  * ```
  */
 
-// import './index.css';
-import '../../src/electron/sample.jsx';
-// import '../../public/styles.css';
-// import '../../public/index.ts';
+// import('./index.css');
+// import('../../src/electron/sample.jsx');
+import('../../public/index');
 
-console.log(
-  '👋 This message is being logged by "renderer.js", included via webpack: ',
-);
+console.log('👋 This message is being logged by "renderer.js", included via webpack',);
