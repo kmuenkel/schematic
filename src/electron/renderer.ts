@@ -31,7 +31,11 @@
 // import('../../src/electron/sample.jsx');
 // import '../../src/electron/sample.jsx';
 // import('../../public/index');
-import '../../public/index';
+// import '../../public/index';
 // import '../../public/index.ts';
+
+// export * from './index.css';
+export * from '../../public/index';
+// export * from '../../src/electron/sample.jsx';
 
 console.log('👋 This message is being logged by "renderer.js", included via webpack',);
