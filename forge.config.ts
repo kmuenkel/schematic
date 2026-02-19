@@ -11,6 +11,7 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { mainConfig } from './webpack.main.config';
 // import { rendererConfig } from './webpack.renderer.config';
 import rendererConfig from './webpack/webpack.prod';
+import { Configuration } from 'webpack';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -23,7 +24,7 @@ const config: ForgeConfig = {
     new WebpackPlugin({
       mainConfig,
       renderer: {
-        config: rendererConfig,
+        config: <Configuration>rendererConfig,
         entryPoints: [
           {
             // html: './src/electron/index.html',
