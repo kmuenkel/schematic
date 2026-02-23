@@ -26,15 +26,6 @@
  * ```
  */
 
-// import './index.css';
-// import('./index.css');
-// import('../../src/electron/sample.jsx');
-// import '../../src/electron/sample.jsx';
-// import('../../public/index');
-// import '../../public/index';
-// import '../../public/index.ts';
-
-// export * from './index.css';
 export * from '../../public/index';
 // export * from '../../src/electron/sample.jsx';
 
