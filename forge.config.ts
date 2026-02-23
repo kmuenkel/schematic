@@ -25,10 +25,10 @@ const config: ForgeConfig = {
         entryPoints: [
           {
             html: './public/index.html.ejs',
-            js: './src/electron/renderer.ts',
+            js: './electron/renderer.ts',
             name: 'main_window',
             preload: {
-              js: './src/electron/preload.ts',
+              js: './electron/preload.ts',
             },
           },
           // nodeIntegration: true,
