@@ -1,19 +1,17 @@
 import type { Configuration } from 'webpack';
+import CopyPlugin from 'copy-webpack-plugin';
+import path from 'node:path';
+import webpackConfig from './webpack/webpack.prod';
 
-import { rules } from './webpack.rules';
-import { plugins } from './webpack.plugins';
+webpackConfig.plugins.push(
+  new CopyPlugin({
+    patterns: [
+      {
+        from: 'public/assets',
+        to: path.resolve(__dirname, './.webpack/renderer/main_window'),
+      },
+    ],
+  }),
+);
 
-rules.push({
-  test: /\.css$/,
-  use: [{ loader: 'style-loader' }, { loader: 'css-loader' }],
-});
-
-export const rendererConfig: Configuration = {
-  module: {
-    rules,
-  },
-  plugins,
-  resolve: {
-    extensions: ['.js', '.ts', '.jsx', '.tsx', '.css'],
-  },
-};
+export const rendererConfig: Configuration = webpackConfig as Configuration;

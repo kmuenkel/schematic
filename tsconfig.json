@@ -17,7 +17,7 @@
     "resolveJsonModule": true,
     "sourceMap": true,
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
   },
   "include": ["src/main/index.ts"]
 }
