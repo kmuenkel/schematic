@@ -8,7 +8,7 @@ webpackConfig.plugins.push(
     patterns: [
       {
         from: 'public/assets',
-        to: path.resolve(__dirname, './.webpack/renderer/main_window'),
+        to: path.resolve(__dirname, '../.webpack/renderer/main_window'),
       },
     ],
   }),
