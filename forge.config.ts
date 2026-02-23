@@ -7,8 +7,8 @@ import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-nati
 import { WebpackPlugin } from '@electron-forge/plugin-webpack';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
-import { mainConfig } from './webpack.main.config';
-import { rendererConfig } from './webpack.renderer.config';
+import { mainConfig } from './webpack/webpack.main.config';
+import { rendererConfig } from './webpack/webpack.renderer.config';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -24,7 +24,6 @@ const config: ForgeConfig = {
         config: rendererConfig,
         entryPoints: [
           {
-            // html: './src/electron/index.html',
             html: './public/index.html.ejs',
             js: './src/electron/renderer.ts',
             name: 'main_window',
