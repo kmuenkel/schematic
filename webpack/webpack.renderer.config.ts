@@ -1,7 +1,7 @@
 import type { Configuration } from 'webpack';
 import CopyPlugin from 'copy-webpack-plugin';
 import path from 'node:path';
-import webpackConfig from './webpack/webpack.prod';
+import webpackConfig from './webpack.prod';
 
 webpackConfig.plugins.push(
   new CopyPlugin({
