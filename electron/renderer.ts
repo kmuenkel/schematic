@@ -26,7 +26,7 @@
  * ```
  */
 
-export * from '../../public/index';
-// export * from '../../src/electron/sample.jsx';
+export * from '../public';
+// export * from '../../electron/sample.jsx';
 
 console.log('👋 This message is being logged by "renderer.js", included via webpack');
