@@ -14,7 +14,6 @@ const require = createRequire(import.meta.url);
 const appVersion = require('../package.json').version;
 
 const outputDir = path.resolve(__dirname, '../dist');
-const renderDir = path.resolve(__dirname, '../.webpack/renderer/main_window');
 
 export default {
   entry: './public/index.ts',
@@ -22,7 +21,7 @@ export default {
     path: outputDir,
     filename: '[name].js',
     library: { name: 'apollon', type: 'umd' },
-    clean: false, // keep original behavior; set true if you want auto-clean
+    clean: true,
   },
   resolve: {
     extensions: ['.js', '.ts', '.tsx'],
@@ -88,10 +87,6 @@ export default {
         {
           from: 'public/assets',
           to: outputDir,
-        },
-        {
-          from: 'public/assets',
-          to: renderDir,
         },
       ],
     }),
