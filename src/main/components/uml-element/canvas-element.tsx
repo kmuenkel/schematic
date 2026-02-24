@@ -91,7 +91,7 @@ class CanvasElementComponent extends Component<Props> {
       <svg
         {...props}
         {...element.bounds}
-        ref={nodeRef as React.RefObject<SVGSVGElement>}
+        ref={nodeRef}
         pointerEvents={moving ? 'none' : undefined}
         fillOpacity={moving ? 0.7 : undefined}
         fill={highlight}
