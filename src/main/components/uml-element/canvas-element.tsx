@@ -66,6 +66,7 @@ class CanvasElementComponent extends Component<Props> {
       theme,
       zoomFactor: _zoomFactor,
       selectionBoxActive: _selectionBoxActive,
+      nodeRef,
       ...props
     } = this.props;
 
@@ -90,6 +91,7 @@ class CanvasElementComponent extends Component<Props> {
       <svg
         {...props}
         {...element.bounds}
+        ref={nodeRef as React.RefObject<SVGSVGElement>}
         pointerEvents={moving ? 'none' : undefined}
         fillOpacity={moving ? 0.7 : undefined}
         fill={highlight}
