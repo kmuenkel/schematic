@@ -1,10 +1,10 @@
 import React, { Component, ComponentType } from 'react';
-import { findDOMNode } from 'react-dom';
 import { connect, ConnectedComponent } from 'react-redux';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { ModelState } from '../../store/model-state';
 import { UMLElementComponentProps } from '../uml-element-component-props';
 import { UMLContainer } from '../../../services/uml-container/uml-container';
+import { Ref } from '../../../utils/merge-refs';
 
 type OwnProps = UMLElementComponentProps;
 
@@ -37,21 +37,21 @@ export const hoverable = (
   WrappedComponent: ComponentType<UMLElementComponentProps>,
 ): ConnectedComponent<ComponentType<Props>, OwnProps> => {
   class Hoverable extends Component<Props> {
+    private nodeRef = new Ref<SVGSVGElement>();
+
     componentDidMount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.addEventListener('pointerenter', this.enter);
-      node.addEventListener('pointerleave', this.leave);
+      this.nodeRef.current?.addEventListener('pointerenter', this.enter);
+      this.nodeRef.current?.addEventListener('pointerleave', this.leave);
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.removeEventListener('pointerenter', this.enter);
-      node.removeEventListener('pointerleave', this.leave);
+      this.nodeRef.current?.removeEventListener('pointerenter', this.enter);
+      this.nodeRef.current?.removeEventListener('pointerleave', this.leave);
     }
 
     render() {
-      const { hover, leave, cannotBeHovered, ...props } = this.props;
-      return <WrappedComponent {...props} />;
+      const { hover, leave, cannotBeHovered, nodeRef: parentNodeRef, ...props } = this.props;
+      return <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props} />;
     }
 
     private enter = (event: MouseEvent) => {
