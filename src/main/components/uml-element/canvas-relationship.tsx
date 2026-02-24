@@ -131,7 +131,7 @@ export class CanvasRelationshipComponent extends Component<Props, State> {
       <svg
         {...props}
         {...relationship.bounds}
-        ref={nodeRef as React.RefObject<SVGSVGElement>}
+        ref={nodeRef}
         visibility={reconnecting ? 'hidden' : undefined}
         pointerEvents={disabled ? 'none' : 'stroke'}
       >
