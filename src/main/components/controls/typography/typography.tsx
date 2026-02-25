@@ -1,21 +1,7 @@
-import React, { HTMLAttributes } from 'react';
+import React, { HTMLAttributes, FC } from 'react';
 import { Typography } from './typography-styles';
 
-export const defaultProps = {
-  gutter: true,
-};
+type Props = { gutter?: boolean } & HTMLAttributes<HTMLParagraphElement>;
 
-type Props = typeof defaultProps & HTMLAttributes<HTMLParagraphElement>;
-
-export const Header = (props: Props) => <Typography variant="header" as="h1" {...props} />;
-
-Header.defaultProps = defaultProps;
-
-export const Body = (props: Props) => {
-  const { gutter, ...typographyProps } = props;
-  return <Typography variant="body" as="span" gutter={false} {...typographyProps} />;
-};
-
-Body.defaultProps = {
-  gutter: false,
-};
+export const Header: FC<Props> = ({ gutter = true, ...props }: Props) => <Typography variant="header" as="h1" gutter={gutter} {...props} />;
+export const Body: FC<Props> = ({ gutter = false, ...props }: Props) => <Typography variant="body" as="span" gutter={gutter} {...props} />;
