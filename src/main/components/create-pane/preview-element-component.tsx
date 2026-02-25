@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, createRef, RefObject } from 'react';
 import { UMLElement } from '../../services/uml-element/uml-element';
 import { Draggable } from '../draggable/draggable';
 import { DropEvent } from '../draggable/drop-event';
@@ -23,12 +23,14 @@ export const Preview = styled(hoverable(CanvasElement)).attrs((props: { scale?: 
 `;
 
 export class PreviewElementComponent extends Component<Props> {
+  private nodeRef: RefObject<SVGSVGElement> = createRef();
+
   render() {
     const { element } = this.props;
 
     return (
-      <Draggable onDrop={this.onDrop}>
-        <Preview id={element.id} />
+      <Draggable onDrop={this.onDrop} nodeRef={this.nodeRef}>
+        <Preview id={element.id} nodeRef={this.nodeRef} />
       </Draggable>
     );
   }

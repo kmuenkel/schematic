@@ -1,7 +1,8 @@
 import * as Apollon from '../src/main';
-import * as themings from './themings.json';
-import('./styles.css');
+import * as themesData from './themings.json';
+import './styles.css';
 
+const themes: Record<string, { [key: string]: string }> = themesData;
 const container = document.getElementById('apollon')!;
 let editor: Apollon.ApollonEditor | null = null;
 let options: Apollon.ApollonOptions = {
@@ -48,8 +49,8 @@ export const setTheming = (theming: string) => {
     selectedButton.classList.add('selected');
     unselectedButton.classList.remove('selected');
   }
-  for (const themingVar of Object.keys(themings[theming])) {
-    root.style.setProperty(themingVar, themings[theming][themingVar]);
+  for (const themingVar of Object.keys(themes[theming])) {
+    root.style.setProperty(themingVar, themes[theming][themingVar]);
   }
 };
 
@@ -65,8 +66,13 @@ export const draw = async (mode?: 'include' | 'exclude') => {
       .map(([key]) => key),
   ];
 
-  const exportParam = mode ? { [mode]: filter, scale: editor.getScaleFactor() } : { scale: editor.getScaleFactor() };
+  interface ExportParam extends Pick<Apollon.ExportOptions, 'include' | 'exclude'> {
+    scale: number;
+  }
 
+  const exportParam: ExportParam = mode
+    ? { [mode]: filter, scale: editor.getScaleFactor() }
+    : { scale: editor.getScaleFactor() };
   const { svg }: Apollon.SVG = await editor.exportAsSVG(exportParam);
   const svgBlob = new Blob([svg], { type: 'image/svg+xml' });
   const svgBlobURL = URL.createObjectURL(svgBlob);

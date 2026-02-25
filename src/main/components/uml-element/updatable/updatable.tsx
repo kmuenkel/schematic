@@ -1,5 +1,4 @@
 import React, { Component, ComponentType } from 'react';
-import { findDOMNode } from 'react-dom';
 import { connect, ConnectedComponent } from 'react-redux';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { AsyncDispatch } from '../../../utils/actions/actions';
@@ -13,6 +12,7 @@ import { DeleteIcon } from './icons/DeleteIcon';
 import { UMLRelationshipRepository } from '../../../services/uml-relationship/uml-relationship-repository';
 import { IPoint } from '../../../utils/geometry/point';
 import { IPath } from '../../../utils/geometry/path';
+import { Ref } from '../../../utils/merge-refs';
 
 const initialState = {};
 
@@ -52,15 +52,14 @@ export const updatable = (
 ): ConnectedComponent<ComponentType<Props>, UMLElementComponentProps> => {
   class Updatable extends Component<Props, State> {
     state = initialState;
+    private nodeRef = new Ref<SVGSVGElement>();
 
     componentDidMount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.addEventListener('dblclick', this.onStartUpdate);
+      this.nodeRef.current!.addEventListener('dblclick', this.onStartUpdate);
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.removeEventListener('dblclick', this.onStartUpdate);
+      this.nodeRef.current!.removeEventListener('dblclick', this.onStartUpdate);
     }
 
     /**
@@ -104,8 +103,16 @@ export const updatable = (
     }
 
     render() {
-      const { updateStart, deleteElement, getElementById, getRelationshipById, hovered, selected, ...props } =
-        this.props;
+      const {
+        updateStart,
+        deleteElement,
+        getElementById,
+        getRelationshipById,
+        hovered,
+        selected,
+        nodeRef: parentNodeRef,
+        ...props
+      } = this.props;
 
       const element = getElementById(props.id);
       const relationship = getRelationshipById(props.id);
@@ -113,7 +120,7 @@ export const updatable = (
       const baseCoordinates = this.getContextActionBaseCoordinates((element || relationship)!);
 
       return (
-        <WrappedComponent {...props}>
+        <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props}>
           <FloatingButton
             style={{
               opacity: selected ? 1 : 0,

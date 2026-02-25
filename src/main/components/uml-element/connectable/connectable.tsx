@@ -1,5 +1,4 @@
 import React, { Component, ComponentType } from 'react';
-import { findDOMNode } from 'react-dom';
 import { connect, ConnectedComponent } from 'react-redux';
 import { Direction } from '../../../services/uml-element/uml-element-port';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
@@ -17,6 +16,7 @@ import { UMLElementType, UMLRelationshipType } from '../../..';
 import { convertTouchEndIntoPointerUp } from '../../../utils/touch-event';
 import isMobile from 'is-mobile';
 import { getPortsForElement, IUMLElement } from '../../../services/uml-element/uml-element';
+import { Ref } from '../../../utils/merge-refs';
 
 type StateProps = {
   hovered: boolean;
@@ -116,19 +116,21 @@ export const connectable = (
   WrappedComponent: ComponentType<UMLElementComponentProps>,
 ): ConnectedComponent<ComponentType<Props>, UMLElementComponentProps> => {
   class Connectable extends Component<Props> {
+    private nodeRef = new Ref<SVGSVGElement>();
+
     componentDidMount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.addEventListener('pointerup', this.elementOnPointerUp.bind(this));
+      this.nodeRef.current!.addEventListener('pointerup', this.elementOnPointerUp.bind(this));
+
       if (isMobile({ tablet: true })) {
-        node.addEventListener('touchend', this.elementOnPointerUp.bind(this));
+        this.nodeRef.current!.addEventListener('touchend', this.elementOnPointerUp.bind(this));
       }
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.removeEventListener('pointerup', this.elementOnPointerUp);
+      this.nodeRef.current!.removeEventListener('pointerup', this.elementOnPointerUp);
+
       if (isMobile({ tablet: true })) {
-        node.removeEventListener('touchend', this.elementOnPointerUp);
+        this.nodeRef.current!.removeEventListener('touchend', this.elementOnPointerUp);
       }
     }
 
@@ -143,6 +145,7 @@ export const connectable = (
         reconnect,
         type,
         element,
+        nodeRef: parentNodeRef,
         ...props
       } = this.props;
 
@@ -152,7 +155,7 @@ export const connectable = (
       const ports = getPortsForElement(element);
 
       return (
-        <WrappedComponent {...props}>
+        <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props}>
           {props.children}
           {(hovered || selected || connecting || reconnecting) && (
             <>
@@ -266,7 +269,6 @@ export const connectable = (
     }
 
     private elementOnPointerUp = (event: PointerEvent | TouchEvent) => {
-      const node = findDOMNode(this) as HTMLElement;
 
       // create pointer up event in order to follow connection logic
       // created pointer up event has the correct target, (touchend triggered on same element as touchstart)
@@ -290,7 +292,7 @@ export const connectable = (
       // otherwise get the direction the old way
       if (direction == null) {
         // calculate event position relative to object position in %
-        const nodeRect = node.getBoundingClientRect();
+        const nodeRect = this.nodeRef.current!.getBoundingClientRect();
 
         const relEventPosition = {
           x: (event.clientX - nodeRect.left) / nodeRect.width,

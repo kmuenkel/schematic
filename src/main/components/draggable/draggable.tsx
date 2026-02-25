@@ -1,5 +1,4 @@
-import React, { Component } from 'react';
-import { findDOMNode } from 'react-dom';
+import React, { Component, RefObject } from 'react';
 import { DraggableContext } from './draggable-context';
 import { DropEvent } from './drop-event';
 import { withDraggable } from './with-draggable';
@@ -9,27 +8,26 @@ import { convertTouchEndIntoPointerUp } from '../../utils/touch-event';
 type Props = {
   onDrop?: (event: DropEvent) => void;
   children: React.ReactNode;
+  nodeRef: RefObject<SVGSVGElement>;
 } & DraggableContext;
 
 const enhance = withDraggable;
 
 class DraggableComponent extends Component<Props> {
   componentDidMount() {
-    const node = findDOMNode(this) as HTMLElement;
     if (isMobile({ tablet: true })) {
-      node.addEventListener('touchstart', this.onDragStart);
-      node.addEventListener('touchend', convertTouchEndIntoPointerUp);
+      this.props.nodeRef.current!.addEventListener('touchstart', this.onDragStart);
+      this.props.nodeRef.current!.addEventListener('touchend', convertTouchEndIntoPointerUp);
     } else {
-      node.addEventListener('pointerdown', this.onDragStart);
+      this.props.nodeRef.current!.addEventListener('pointerdown', this.onDragStart);
     }
   }
 
   componentWillUnmount() {
-    const node = findDOMNode(this) as HTMLElement;
     if (isMobile({ tablet: true })) {
-      node.removeEventListener('touchstart', this.onDragStart);
+      this.props.nodeRef.current!.removeEventListener('touchstart', this.onDragStart);
     } else {
-      node.removeEventListener('pointerdown', this.onDragStart);
+      this.props.nodeRef.current!.removeEventListener('pointerdown', this.onDragStart);
     }
   }
 
