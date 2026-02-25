@@ -1,17 +1,15 @@
-import React from 'react';
+import { RefObject, Ref as ReactRef, MutableRefObject, RefCallback } from 'react';
 
-export interface NodeRef<T> {
-  current: T | null;
-}
+export type NodeRef<T> = { -readonly [K in Extract<keyof RefObject<T>, 'current'>]: RefObject<T>[K] };
 
-export function mergeRefs<T>(internalRef: NodeRef<T>, parentRef?: React.Ref<T>): React.RefCallback<T> {
+export function mergeRefs<T>(internalRef: NodeRef<T>, parentRef?: ReactRef<T>): RefCallback<T> {
   return (node) => {
     internalRef.current = node;
 
     if (typeof parentRef === 'function') {
       parentRef(node);
     } else if (parentRef) {
-      (parentRef as React.MutableRefObject<T | null>).current = node;
+      (parentRef as MutableRefObject<T | null>).current = node;
     }
   };
 }
@@ -19,7 +17,7 @@ export function mergeRefs<T>(internalRef: NodeRef<T>, parentRef?: React.Ref<T>):
 export class Ref<T> implements NodeRef<T> {
   constructor(public current: T | null = null) {}
 
-  merge(parentRef?: React.Ref<T>): React.RefCallback<T> {
+  merge(parentRef?: ReactRef<T>): RefCallback<T> {
     return mergeRefs<T>(this, parentRef);
   }
 }
