@@ -1,9 +1,9 @@
 import React, { Component, ComponentType } from 'react';
-import { findDOMNode } from 'react-dom';
 import { connect, ConnectedComponent } from 'react-redux';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { ModelState } from '../../store/model-state';
 import { UMLElementComponentProps } from '../uml-element-component-props';
+import { Ref } from '../../../utils/merge-refs';
 
 type StateProps = {
   hovered: boolean;
@@ -32,23 +32,24 @@ export const interactable = (
   WrappedComponent: ComponentType<UMLElementComponentProps>,
 ): ConnectedComponent<ComponentType<Props>, UMLElementComponentProps> => {
   class Interactable extends Component<Props> {
+    private nodeRef = new Ref<SVGSVGElement>();
+
     componentDidMount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.addEventListener('pointerdown', this.select);
+      this.nodeRef.current!.addEventListener('pointerdown', this.select);
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.removeEventListener('pointerdown', this.select);
+      this.nodeRef.current!.removeEventListener('pointerdown', this.select);
     }
 
     render() {
-      const { hovered, selected, select, deselect, ...props } = this.props;
-      return <WrappedComponent {...props} />;
+      const { hovered, selected, select, deselect, nodeRef: parentNodeRef, ...props } = this.props;
+
+      return <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props} />;
     }
 
     private select = (event: PointerEvent) => {
-      if ((event.which && event.which !== 1) || !this.props.hovered) {
+      if ((event.button !== 0) || !this.props.hovered) {
         return;
       }
       if (this.props.selected) {

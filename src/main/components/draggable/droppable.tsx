@@ -1,11 +1,11 @@
-import React, { Component } from 'react';
-import { findDOMNode } from 'react-dom';
+import React, { Component, RefObject } from 'react';
 import { DraggableContext } from './draggable-context';
 import { withDraggable } from './with-draggable';
 
 type Props = {
   owner?: string;
   children: React.ReactNode;
+  nodeRef?: RefObject<SVGSVGElement>;
 } & DraggableContext;
 
 const enhance = withDraggable;
@@ -15,17 +15,15 @@ const enhance = withDraggable;
  */
 class DroppableComponent extends Component<Props> {
   componentDidMount() {
-    const node = findDOMNode(this) as HTMLElement;
     // not distinguished between mobile and non mobile
     // when a touchend is fired, we fire our own pointerup event which triggers the drop
     // we do this, because firing own touchend is initialized with wrong coordinates
-    node.addEventListener('pointerup', this.props.onDragEnd(this.props.owner));
+    this.props.nodeRef?.current!.addEventListener('pointerup', this.props.onDragEnd(this.props.owner));
   }
 
   componentWillUnmount() {
-    const node = findDOMNode(this) as HTMLElement;
     // not distinguished between mobile and non mobile
-    node.removeEventListener('pointerup', this.props.onDragEnd(this.props.owner));
+    this.props.nodeRef?.current!.removeEventListener('pointerup', this.props.onDragEnd(this.props.owner));
   }
 
   render() {

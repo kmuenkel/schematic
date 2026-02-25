@@ -1,5 +1,4 @@
 import React, { Component, ComponentType } from 'react';
-import { findDOMNode } from 'react-dom';
 import { connect, ConnectedComponent } from 'react-redux';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { AsyncDispatch } from '../../../utils/actions/actions';
@@ -9,6 +8,7 @@ import { UMLElementComponentProps } from '../uml-element-component-props';
 import isMobile from 'is-mobile';
 import { getClientEventCoordinates } from '../../../utils/touch-event';
 import { debounce } from '../../../utils/debounce';
+import { Ref } from '../../../utils/merge-refs';
 
 type StateProps = {
   movable: boolean;
@@ -51,6 +51,7 @@ export const movable = (
   class Movable extends Component<Props, State> {
     state = initialState;
     moveWindow: { x: number; y: number } = { x: 0, y: 0 };
+    private nodeRef = new Ref<SVGSVGElement>();
 
     move = (x: number, y: number) => {
       const { zoomFactor = 1 } = this.props;
@@ -70,9 +71,9 @@ export const movable = (
     }, 2);
 
     componentDidMount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.style.cursor = 'move';
-      const child = node.firstChild as HTMLElement;
+      this.nodeRef.current!.style.cursor = 'move';
+      const child = this.nodeRef.current!.firstChild as HTMLElement;
+
       if (isMobile({ tablet: true })) {
         child.addEventListener('touchstart', this.onPointerDown);
       } else {
@@ -81,17 +82,11 @@ export const movable = (
     }
 
     componentDidUpdate(prevProps: Readonly<Props>, prevState: Readonly<State>, snapshot?: any) {
-      const node = findDOMNode(this) as HTMLElement;
-      if (this.props.selectionBoxActive) {
-        node.style.cursor = 'default';
-      } else {
-        node.style.cursor = 'move';
-      }
+      this.nodeRef.current!.style.cursor = this.props.selectionBoxActive ? 'default' : 'move';
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      const child = node.firstChild as HTMLElement;
+      const child = this.nodeRef.current!.firstChild as HTMLElement;
 
       if (isMobile({ tablet: true })) {
         child.removeEventListener('touchstart', this.onPointerDown);
@@ -105,8 +100,9 @@ export const movable = (
     }
 
     render() {
-      const { movable: _movable, zoomFactor: _zoomFactor, start, move, end, ...props } = this.props;
-      return <WrappedComponent {...props} />;
+      const { movable: _movable, zoomFactor: _zoomFactor, start, move, end, nodeRef: parentNodeRef, ...props } = this.props;
+
+      return <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props} />;
     }
 
     private onPointerDown = (event: PointerEvent | TouchEvent) => {
