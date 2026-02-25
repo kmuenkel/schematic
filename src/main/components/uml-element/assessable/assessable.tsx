@@ -8,10 +8,10 @@ import { Point } from '../../../utils/geometry/point';
 import { ModelState } from '../../store/model-state';
 import { UMLElementComponentProps } from '../uml-element-component-props';
 import { Container, CorrectIcon, FeedbackIcon, ICON_SIZE, Triangle, WarningIcon, WrongIcon } from './assessment-styles';
-import { findDOMNode } from 'react-dom';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { AsyncDispatch } from '../../../utils/actions/actions';
 import { AssessmentRepository } from '../../../services/assessment/assessment-repository';
+import { Ref } from '../../../utils/merge-refs';
 
 type StateProps = {
   assessment?: IAssessment;
@@ -52,24 +52,24 @@ export const assessable = (
   WrappedComponent: ComponentType<UMLElementComponentProps>,
 ): ConnectedComponent<ComponentType<Props>, UMLElementComponentProps> => {
   class Assessable extends Component<Props> {
+    private nodeRef = new Ref<SVGSVGElement>();
+
     componentDidMount() {
       if (!this.props.readonly) {
-        const node = findDOMNode(this) as HTMLElement;
-        node.addEventListener('dragover', this.onDragOver.bind(this));
-        node.addEventListener('dragleave', this.onDragLeave.bind(this));
-        node.addEventListener('drop', this.onDrop.bind(this));
+        this.nodeRef.current!.addEventListener('dragover', this.onDragOver.bind(this));
+        this.nodeRef.current!.addEventListener('dragleave', this.onDragLeave.bind(this));
+        this.nodeRef.current!.addEventListener('drop', this.onDrop.bind(this));
       }
     }
 
     componentWillUnmount() {
-      const node = findDOMNode(this) as HTMLElement;
-      node.removeEventListener('dragover', this.onDragOver);
-      node.removeEventListener('dragleave', this.onDragLeave);
-      node.removeEventListener('drop', this.onDrop);
+      this.nodeRef.current!.removeEventListener('dragover', this.onDragOver);
+      this.nodeRef.current!.removeEventListener('dragleave', this.onDragLeave);
+      this.nodeRef.current!.removeEventListener('drop', this.onDrop);
     }
 
     render() {
-      const { assessment, assess, select, deselect, updateStart, bounds, path: ipath, readonly, ...props } = this.props;
+      const { assessment, assess, select, deselect, updateStart, bounds, path: ipath, readonly, nodeRef: parentNodeRef, ...props } = this.props;
 
       let position: Point;
       let assessmentWarningPosition: Point;
@@ -83,7 +83,7 @@ export const assessable = (
       }
 
       return (
-        <WrappedComponent {...props}>
+        <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props}>
           {assessment && assessment.correctionStatus && assessment.correctionStatus.status === 'INCORRECT' && (
             <g
               transform={`translate(${assessmentWarningPosition.x} ${assessmentWarningPosition.y})`}

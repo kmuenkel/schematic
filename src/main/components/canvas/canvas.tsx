@@ -41,6 +41,7 @@ export class CanvasComponent extends Component<Props> implements Omit<ILayer, 'l
     if (!this.layer.current) {
       return new Point();
     }
+
     const canvasBounds = this.layer.current.getBoundingClientRect();
 
     return new Point(canvasBounds.left + canvasBounds.width / 2, canvasBounds.top + canvasBounds.height / 2);
@@ -76,7 +77,7 @@ export class CanvasComponent extends Component<Props> implements Omit<ILayer, 'l
     };
 
     return (
-      <Droppable>
+      <Droppable nodeRef={this.layer}>
         <CanvasContainer
           id="modeling-editor-canvas"
           width={diagram.bounds.width + minX}

@@ -95,6 +95,7 @@ export class CanvasRelationshipComponent extends Component<Props, State> {
       startwaypointslayout,
       endwaypointslayout,
       selectionBoxActive,
+      nodeRef,
       ...props
     } = this.props;
 
@@ -130,6 +131,7 @@ export class CanvasRelationshipComponent extends Component<Props, State> {
       <svg
         {...props}
         {...relationship.bounds}
+        ref={nodeRef}
         visibility={reconnecting ? 'hidden' : undefined}
         pointerEvents={disabled ? 'none' : 'stroke'}
       >
