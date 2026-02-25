@@ -1,7 +1,7 @@
-import React from 'react';
+import { ReactNode, Ref } from 'react';
 
 export type UMLElementComponentProps = {
   id: string;
-  children?: React.ReactNode;
-  nodeRef?: React.RefObject<SVGSVGElement | HTMLElement>;
+  children?: ReactNode;
+  nodeRef?: Ref<SVGSVGElement>;
 };
