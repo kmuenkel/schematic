@@ -1,5 +1,5 @@
 import React, { Component, ComponentType } from 'react';
-import { mergeRefs, NodeRef, Ref } from '../../../utils/merge-refs';
+import { Ref } from '../../../utils/merge-refs';
 import { connect, ConnectedComponent } from 'react-redux';
 import { UMLElementRepository } from '../../../services/uml-element/uml-element-repository';
 import { AsyncDispatch } from '../../../utils/actions/actions';
@@ -36,20 +36,21 @@ export const selectable = (
     private nodeRef = new Ref<SVGSVGElement>();
 
     componentDidMount() {
-      this.nodeRef.current?.addEventListener('pointerdown', this.select);
+      this.nodeRef.current!.addEventListener('pointerdown', this.select);
     }
 
     componentWillUnmount() {
-      this.nodeRef.current?.removeEventListener('pointerdown', this.select);
+      this.nodeRef.current!.removeEventListener('pointerdown', this.select);
     }
 
     render() {
       const { hovered, selected, select, deselect, nodeRef: parentNodeRef, ...props } = this.props;
+
       return <WrappedComponent nodeRef={this.nodeRef.merge(parentNodeRef)} {...props} />;
     }
 
     private select = (event: PointerEvent) => {
-      if ((event.which && event.which !== 1) || !this.props.hovered) {
+      if ((event.button !== 0) || !this.props.hovered) {
         return;
       }
 

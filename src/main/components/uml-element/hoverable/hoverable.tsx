@@ -40,13 +40,13 @@ export const hoverable = (
     private nodeRef = new Ref<SVGSVGElement>();
 
     componentDidMount() {
-      this.nodeRef.current?.addEventListener('pointerenter', this.enter);
-      this.nodeRef.current?.addEventListener('pointerleave', this.leave);
+      this.nodeRef.current!.addEventListener('pointerenter', this.enter);
+      this.nodeRef.current!.addEventListener('pointerleave', this.leave);
     }
 
     componentWillUnmount() {
-      this.nodeRef.current?.removeEventListener('pointerenter', this.enter);
-      this.nodeRef.current?.removeEventListener('pointerleave', this.leave);
+      this.nodeRef.current!.removeEventListener('pointerenter', this.enter);
+      this.nodeRef.current!.removeEventListener('pointerleave', this.leave);
     }
 
     render() {

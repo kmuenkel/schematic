@@ -55,11 +55,11 @@ export const updatable = (
     private nodeRef = new Ref<SVGSVGElement>();
 
     componentDidMount() {
-      this.nodeRef.current?.addEventListener('dblclick', this.onStartUpdate);
+      this.nodeRef.current!.addEventListener('dblclick', this.onStartUpdate);
     }
 
     componentWillUnmount() {
-      this.nodeRef.current?.removeEventListener('dblclick', this.onStartUpdate);
+      this.nodeRef.current!.removeEventListener('dblclick', this.onStartUpdate);
     }
 
     /**
