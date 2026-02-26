@@ -2,7 +2,13 @@
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 
 import { contextBridge, ipcRenderer } from 'electron';
-import { apiRegistry, ApiRegistryKey, ApiRegistryRenderMethod, ApiRegistryValue } from '../main/api-registry';
+import {
+  apiRegistry,
+  ApiRegistryKey, ApiRegistryMainHandlerReturn,
+  ApiRegistryRenderMethodName,
+  ApiRegistryRenderMethodProperties,
+  ApiRegistryValue,
+} from '../main/api-registry';
 import { kebabCase } from '../src/main/utils/string-helpers';
 import { MapHandler, map } from '../src/main/utils/iterable-helpers';
 
@@ -15,9 +21,17 @@ console.log('ENV:', process.env.NODE_ENV);
 
 /*****/
 
-type IpcRendererMethod = typeof ipcRenderer[ApiRegistryRenderMethod];
+type IpcRendererMethod = (typeof ipcRenderer)[ApiRegistryRenderMethodName];
 type IpcRendererMethodReturn = ReturnType<IpcRendererMethod>;
-type ApiMap = { [key in ApiRegistryKey]: (...args: any[]) => IpcRendererMethodReturn };
+type IpcRendererMethodReturnResolvedToMain<T> = T extends Promise<infer U>
+  ? Promise<U extends any ? ApiRegistryMainHandlerReturn : U>
+  : (T extends any ? ApiRegistryMainHandlerReturn : T);
+
+type ApiMap = {
+  [key in ApiRegistryKey]: (
+    ...args: ApiRegistryRenderMethodProperties
+  ) => IpcRendererMethodReturnResolvedToMain<IpcRendererMethodReturn>;
+};
 
 type ApiRendererValue = ApiMap[ApiRegistryKey];
 type ApiRendererMapHandler = MapHandler<ApiRendererValue, ApiRegistryKey>;

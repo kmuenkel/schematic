@@ -1,8 +1,9 @@
 import { ipcMain, ipcRenderer, IpcMainInvokeEvent } from 'electron';
+import { UMLModel } from '../src/main';
 
 // Example usage
-const debugLog = (event: IpcMainInvokeEvent, ...args: any[]) => {
-  console.log('LOG:', args);
+const debugLog = (event: IpcMainInvokeEvent, model: UMLModel) => {
+  console.log('LOG:', model);
   return true;
 };
 
@@ -26,6 +27,14 @@ export const apiRegistry = {
   },
 } satisfies ApiRegistry;
 
+type DropFirst<T extends any[]> = T extends [any, ...infer Rest] ? Rest : never;
+
 export type ApiRegistryKey = keyof typeof apiRegistry;
 export type ApiRegistryValue = (typeof apiRegistry)[ApiRegistryKey];
-export type ApiRegistryRenderMethod = NonNullable<ApiRegistryValue['renderMethod']>;
+
+export type ApiRegistryRenderMethodName = ApiRegistryValue['renderMethod'];
+export type ApiRegistryRenderMethodProperties = DropFirst<ApiRegistryMainHandlerProperties>;
+
+export type ApiRegistryMainHandler = ApiRegistryValue['mainHandler'];
+export type ApiRegistryMainHandlerProperties = Parameters<ApiRegistryMainHandler>;
+export type ApiRegistryMainHandlerReturn = ReturnType<ApiRegistryMainHandler>;
