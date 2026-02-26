@@ -27,6 +27,9 @@ export const save = () => {
   if (!editor) return;
 
   const model: Apollon.UMLModel = editor.model;
+
+  // window.api.debugLog(model).then((success: boolean) => console.log(success ? 'Success' : 'Failed'));
+
   localStorage.setItem('apollon', JSON.stringify(model));
   options = { ...options, model };
   return options;
