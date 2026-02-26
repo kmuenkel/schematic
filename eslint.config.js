@@ -16,10 +16,14 @@ export default [
 
   // Your project rules & file globs
   {
-    files: ['src/main/**/*.{ts,tsx,js,jsx}'],
+    files: [
+      'src/main/**/*.{ts,tsx,js,jsx}',
+      'electron/**/*.{ts,tsx,js,jsx}',
+      'main/**/*.{ts,tsx,js,jsx}'
+    ],
     rules: {
       'no-case-declarations': 'off',
-      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-console': ['error', { allow: ['warn', 'error', 'log'] }],
       'no-constant-condition': 'off',
       'no-empty': 'off',
       'no-extra-boolean-cast': 'off',
