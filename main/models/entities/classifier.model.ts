@@ -18,51 +18,41 @@ export class Classifier extends Model {
 
   public getId(): number {
     // TODO: Implement this
-    return 0;
   }
 
   public getName(): string {
     // TODO: Implement this
-    return '';
   }
 
   public getType(): ClassifierType {
     // TODO: Implement this
-    return new ClassifierType();
   }
 
   public getStyle(): object {
     // TODO: Implement this
-    return {};
   }
 
   public getVisibility(): Visibility {
     // TODO: Implement this
-    return new Visibility();
   }
 
   public getIsStatic(): boolean {
     // TODO: Implement this
-    return false;
   }
 
   public getInheritance(): Inheritance {
     // TODO: Implement this
-    return new Inheritance();
   }
 
   public getGroups(): Collection<Group> {
     // TODO: Implement this
-    return new Collection<Group>();
   }
 
   public getMembers(): Collection<Member> {
     // TODO: Implement this
-    return new Collection<Member>();
   }
 
   public getMethods(): Collection<Method> {
     // TODO: Implement this
-    return new Collection<Method>();
   }
 }
