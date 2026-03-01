@@ -8,7 +8,12 @@ export class GroupRepository extends Repository {
   }
 
   protected getModel(): Group {
-    // TODO: Implement this
-    return new Group();
+    const model = new Group();
+    model.setId(this.dto.id);
+    model.setName(this.dto.name);
+    model.setGroupType(this.dto.type);
+    model.setParentId(this.dto.parentId);
+    model.setStyle(this.dto.style);
+    return model;
   }
 }

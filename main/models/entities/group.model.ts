@@ -6,29 +6,26 @@ export class Group extends Model {
   private name: string;
   private parentId: number | null;
   private style: string;
+  private parentGroup: Group | null;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getName(): string {
-    // TODO: Implement this
-    return '';
+    return this.name;
   }
 
   public getGroupType(): GroupType {
-    // TODO: Implement this
-    return new GroupType();
+    // Assuming the name property corresponds to the group type
+    return this.name as GroupType;
   }
 
   public getParent(): Group | null {
-    // TODO: Implement this
-    return null;
+    return this.parentGroup;
   }
 
   public getStyle(): object {
-    // TODO: Implement this
-    return {};
+    return JSON.parse(this.style);
   }
 }

@@ -6,37 +6,33 @@ export class Relationship extends Model {
   private id: number;
   private name: string;
   private type: string;
-  private from_connector_id: number;
-  private to_connector_id: number;
+  private from_classifier_id: number;
+  private to_classifier_id: number;
   private style: string;
+  private fromClassifier: Classifier;
+  private toClassifier: Classifier;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getName(): string {
-    // TODO: Implement this
-    return '';
+    return this.name;
   }
 
   public getConnectorType(): Connector {
-    // TODO: Implement this
-    return new Connector();
+    return this.type as Connector;
   }
 
   public getFromClassifier(): Classifier {
-    // TODO: Implement this
-    return new Classifier();
+    return this.fromClassifier;
   }
 
   public getToClassifier(): Classifier {
-    // TODO: Implement this
-    return new Classifier();
+    return this.toClassifier;
   }
 
   public getStyle(): object {
-    // TODO: Implement this
-    return {};
+    return JSON.parse(this.style);
   }
 }

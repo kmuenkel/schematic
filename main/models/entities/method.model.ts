@@ -12,39 +12,34 @@ export class Method extends Model {
   private isStatic: boolean;
   private inheritance: string;
   private visibility: string;
+  private classifier: Classifier;
+  private parameters: Collection<Parameter>;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getName(): string {
-    // TODO: Implement this
-    return '';
+    return this.name;
   }
 
   public getClassifier(): Classifier {
-    // TODO: Implement this
-    return new Classifier();
+    return this.classifier;
   }
 
   public getInheritance(): Inheritance {
-    // TODO: Implement this
-    return new Inheritance();
+    return this.inheritance as Inheritance;
   }
 
   public getIsStatic(): boolean {
-    // TODO: Implement this
-    return false;
+    return this.isStatic;
   }
 
   public getVisibility(): Visibility {
-    // TODO: Implement this
-    return new Visibility();
+    return this.visibility as Visibility;
   }
 
   public getParameters(): Collection<Parameter> {
-    // TODO: Implement this
-    return new Collection<Parameter>();
+    return this.parameters;
   }
 }

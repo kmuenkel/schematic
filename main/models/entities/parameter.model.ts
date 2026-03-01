@@ -12,39 +12,38 @@ export class Parameter extends Model {
   private order: number;
   private direction: string;
   private declarationId: number;
+  private method: Method;
+  private declaration: Declaration;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getName(): string | null {
-    // TODO: Implement this
-    return null;
+    return this.name;
   }
 
   public getMethod(): Method {
-    // TODO: Implement this
-    return new Method();
+    return this.method;
   }
 
   public getDeclaration(): Declaration {
-    // TODO: Implement this
-    return new Declaration();
+    return this.declaration;
   }
 
   public getIsOptional(): boolean {
-    // TODO: Implement this
-    return false;
+    return this.isOptional;
   }
 
   public getDefault(): unknown {
-    // TODO: Implement this
-    return null;
+    try {
+      return JSON.parse(this.default);
+    } catch (e) {
+      return this.default;
+    }
   }
 
   public getDirection(): Direction {
-    // TODO: Implement this
-    return new Direction();
+    return this.direction as Direction;
   }
 }

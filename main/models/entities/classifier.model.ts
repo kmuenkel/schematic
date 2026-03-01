@@ -15,44 +15,47 @@ export class Classifier extends Model {
   private visibility: string;
   private isStatic: boolean;
   private inheritance: string;
+  private groups: Collection<Group> = new Collection<Group>();
+  private members: Collection<Member> = new Collection<Member>();
+  private methods: Collection<Method> = new Collection<Method>();
 
   public getId(): number {
-    // TODO: Implement this
+    return this.id;
   }
 
   public getName(): string {
-    // TODO: Implement this
+    return this.name;
   }
 
   public getType(): ClassifierType {
-    // TODO: Implement this
+    return this.type as ClassifierType;
   }
 
   public getStyle(): object {
-    // TODO: Implement this
+    return JSON.parse(this.style);
   }
 
   public getVisibility(): Visibility {
-    // TODO: Implement this
+    return this.visibility as Visibility;
   }
 
   public getIsStatic(): boolean {
-    // TODO: Implement this
+    return this.isStatic;
   }
 
   public getInheritance(): Inheritance {
-    // TODO: Implement this
+    return this.inheritance as Inheritance;
   }
 
   public getGroups(): Collection<Group> {
-    // TODO: Implement this
+    return this.groups;
   }
 
   public getMembers(): Collection<Member> {
-    // TODO: Implement this
+    return this.members;
   }
 
   public getMethods(): Collection<Method> {
-    // TODO: Implement this
+    return this.methods;
   }
 }

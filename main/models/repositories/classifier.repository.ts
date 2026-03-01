@@ -8,7 +8,14 @@ export class ClassifierRepository extends Repository {
   }
 
   protected getModel(): Relationship {
-    // TODO: Implement this
-    return new Relationship();
+    const model = new Relationship();
+    model.setId(this.dto.id);
+    model.setName(this.dto.name);
+    model.setType(this.dto.type);
+    model.setStyle(this.dto.style);
+    model.setVisibility(this.dto.visibility);
+    model.setStatic(this.dto.isStatic);
+    model.setInheritance(this.dto.inheritance);
+    return model;
   }
 }
