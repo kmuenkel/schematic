@@ -10,39 +10,35 @@ export class Declaration extends Model {
   private parentRelation: string;
   private indexName: string | null;
   private parentId: number;
+  private classifiers: Collection<Classifier>;
+  private siblings: Collection<Declaration>;
+  private children: Collection<Declaration>;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getIndexName(): string | null {
-    // TODO: Implement this
-    return null;
+    return this.indexName;
   }
 
   public getCombinator(): Combinator {
-    // TODO: Implement this
-    return new Combinator();
+    return this.combinator as Combinator;
   }
 
   public getRelation(): Relation {
-    // TODO: Implement this
-    return new Relation();
+    return this.parentRelation as Relation;
   }
 
   public getClassifiers(): Collection<Classifier> {
-    // TODO: Implement this
-    return new Collection<Classifier>();
+    return this.classifiers;
   }
 
   public getSiblings(): Collection<Declaration> {
-    // TODO: Implement this
-    return new Collection<Declaration>();
+    return this.siblings;
   }
 
   public getChildren(): Collection<Declaration> {
-    // TODO: Implement this
-    return new Collection<Declaration>();
+    return this.children;
   }
 }

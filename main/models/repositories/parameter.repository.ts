@@ -8,7 +8,15 @@ export class ParameterRepository extends Repository {
   }
 
   protected getModel(): Parameter {
-    // TODO: Implement this
-    return new Parameter();
+    const model = new Parameter();
+    model.setId(this.dto.id);
+    model.setName(this.dto.name);
+    model.setMethodId(this.dto.methodId);
+    model.setOptional(this.dto.isOptional);
+    model.setDefault(this.dto.default);
+    model.setOrder(this.dto.order);
+    model.setDirection(this.dto.direction);
+    model.setDeclarationId(this.dto.declarationId);
+    return model;
   }
 }

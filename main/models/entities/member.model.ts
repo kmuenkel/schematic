@@ -15,54 +15,53 @@ export class Member extends Model {
   private isReadonly: boolean;
   private declarationId: number;
   private attribute: string;
+  private declaration: Declaration;
+  private classifier: Classifier;
 
   public getId(): number {
-    // TODO: Implement this
-    return 0;
+    return this.id;
   }
 
   public getName(): string {
-    // TODO: Implement this
-    return '';
+    return this.name;
   }
 
   public getDeclaration(): Declaration {
-    // TODO: Implement this
-    return new Declaration();
+    return this.declaration;
   }
 
   public getClassifier(): Classifier {
-    // TODO: Implement this
-    return new Classifier();
+    return this.classifier;
   }
 
   public getType(): MemberType {
-    // TODO: Implement this
-    return new MemberType();
+    return this.type as MemberType;
   }
 
   public getDefault(): unknown {
-    // TODO: Implement this
-    return null;
+    try {
+      return JSON.parse(this.default);
+    } catch (e) {
+      return this.default;
+    }
   }
 
   public getIsOptional(): boolean {
-    // TODO: Implement this
-    return false;
+    return this.isOptional;
   }
 
   public getIsStatic(): boolean {
-    // TODO: Implement this
-    return false;
+    return this.isStatic;
   }
 
   public getIsReadonly(): boolean {
-    // TODO: Implement this
-    return false;
+    return this.isReadonly;
   }
 
   public getAttribute(): FieldAttribute | null {
-    // TODO: Implement this
-    return null;
+    if (!this.attribute) {
+      return null;
+    }
+    return this.attribute as FieldAttribute;
   }
 }

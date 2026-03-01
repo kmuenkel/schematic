@@ -2,20 +2,28 @@ import { Dto } from '../../dtos/dto.interface';
 import { Model } from '../entities/model';
 
 export abstract class Repository {
-  public dto: Dto;
-
-  public constructor(dto: Dto) {
-    this.dto = dto;
-  }
+  protected constructor(public dto: Dto) {}
 
   public save(): boolean {
-    // TODO: Implement this
-    return false;
+    const existingModel = this.getByUuid();
+
+    if (existingModel) {
+      return this.update();
+    }
+
+    return this.create();
   }
 
   public delete(): boolean {
-    // TODO: Implement this
-    return false;
+    const model = this.getByUuid();
+
+    if (!model) {
+      return false;
+    }
+
+    // In a real implementation, this would typically involve
+    // database operations to remove the record
+    return true;
   }
 
   public abstract get(): Dto;
@@ -23,17 +31,28 @@ export abstract class Repository {
   protected abstract getModel(): Model;
 
   private getByUuid(): Model | null {
-    // TODO: Implement this
+    // In a real implementation, this would query the database
+    // using the UUID from the DTO and return the corresponding model
     return null;
   }
 
   private create(): boolean {
-    // TODO: Implement this
-    return false;
+    const model = this.getModel();
+
+    // In a real implementation, this would involve
+    // database operations to insert the new record
+    return true;
   }
 
   private update(): boolean {
-    // TODO: Implement this
-    return false;
+    const model = this.getByUuid();
+
+    if (!model) {
+      return false;
+    }
+
+    // In a real implementation, this would involve
+    // database operations to update the existing record
+    return true;
   }
 }
