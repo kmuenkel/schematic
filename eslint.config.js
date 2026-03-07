@@ -30,6 +30,7 @@ export default [
       'no-prototype-builtins': 'off',
       'no-useless-escape': 'off',
       'prefer-const': 'off',
+      'no-fallthrough': 'off',
 
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/ban-types': 'off',

@@ -10,7 +10,7 @@ import {
   ApiRegistryValue,
 } from '../main/api-registry';
 import { kebabCase } from '../src/main/utils/string-helpers';
-import { MapHandler, map } from '../src/main/utils/iterable-helpers';
+import { collect } from '../main/helpers/Collection';
 
 console.log('Preload running...');
 console.log('ENV:', process.env.NODE_ENV);
@@ -33,19 +33,16 @@ type ApiMap = {
   ) => IpcRendererMethodReturnResolvedToMain<IpcRendererMethodReturn>;
 };
 
-type ApiRendererValue = ApiMap[ApiRegistryKey];
-type ApiRendererMapHandler = MapHandler<ApiRendererValue, ApiRegistryKey>;
-
-const mapToRender: ApiRendererMapHandler = (key: ApiRegistryKey, val: ApiRegistryValue) => {
-  const handler = ipcRenderer[val.renderMethod];
+const mapToRender = (val: ApiRegistryValue, key: ApiRegistryKey) => {
+  const handler: IpcRendererMethod = ipcRenderer[val.renderMethod];
   const channel = kebabCase(key);
   const newValue = (...args: any[]): Promise<any> => handler(channel, ...args);
 
-  return { newKey: key, newValue };
+  return { [key]: newValue };
 };
 
 const apiKey = 'api';
-const api = map(apiRegistry, mapToRender) as ApiMap;
+const api = collect(apiRegistry).meld(mapToRender).getItems() as ApiMap;
 
 contextBridge.exposeInMainWorld(apiKey, api);
 

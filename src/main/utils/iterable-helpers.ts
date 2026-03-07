@@ -1,14 +1,8 @@
-export type MapHandler<V = any, K = string> = (key: any, value: any) => { newKey: K; newValue: V } | void;
+export type MapHandler<V = any, K = string> = (value: any, key: any) => { newKey: K; newValue: V } | void;
 
 export const map = (dataStruct: object, handler: MapHandler) =>
   Object.entries(dataStruct).reduce((prev, [key, val]) => {
-    const newObj = handler(key, val);
+    const { newKey, newValue } = handler(val, key) ?? { newKey: key, newValue: val };
 
-    if (newObj) {
-      const { newKey, newValue } = newObj;
-
-      return { ...prev, [newKey]: newValue };
-    }
-
-    return prev;
+    return { ...prev, [newKey]: newValue };
   }, {});
