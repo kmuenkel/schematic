@@ -71,12 +71,12 @@ export default class Collection<T = any> implements IterableIterator<T> {
     throw e;
   }
 
-  setItems(items: typeof this.items) {
-    this.keys = isRecord<T>(items) ? Object.entries(items as Record<string, T>).map(([key]) => key) : [...items.keys()];
+  setItems<N = T>(items: Items<N>) {
+    this.keys = isRecord<N>(items) ? Object.entries(items as Record<string, N>).map(([key]) => key) : [...items.keys()];
 
-    this.items = items;
+    this.items = items as unknown as Items<T>;
 
-    return this;
+    return this as unknown as Collection<N>;
   }
 
   getItems = () => this.items;
@@ -130,7 +130,8 @@ export default class Collection<T = any> implements IterableIterator<T> {
     }, initialItems);
 
     // return this.setItems(newItems as unknown as Items<T>) as unknown as Collection<N>;
-    return new Collection<N>(newItems);
+    // return new Collection<N>(newItems);
+    return this.setItems(newItems);
   }
 
   setItem(value: T, key?: string | number | (typeof this.items extends Array<T> ? null : never)) {
