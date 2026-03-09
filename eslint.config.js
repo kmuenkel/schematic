@@ -1,6 +1,7 @@
 // eslint.config.js (ESLint 9 flat config)
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import globals from 'webpack';
 
 export default [
   // Global ignores (replace your .eslintignore)
@@ -19,7 +20,9 @@ export default [
     files: [
       'src/main/**/*.{ts,tsx,js,jsx}',
       'electron/**/*.{ts,tsx,js,jsx}',
-      'main/**/*.{ts,tsx,js,jsx}'
+      'main/**/*.{ts,tsx,js,jsx}',
+      'config/**/*.{ts,js}',
+      'prisma/**/*.{ts,js}',
     ],
     rules: {
       'no-case-declarations': 'off',
@@ -41,6 +44,9 @@ export default [
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-empty-object-type': 'off',
       // '@typescript-eslint/no-require-imports': 'off',
+    },
+    languageOptions: {
+      ...globals.node,
     },
   },
 ];
