@@ -12,12 +12,12 @@ module.exports = {
     };
 
     const auth = connection.password ? connection.username + ':' + connection.password : connection.username;
-    let database = connection.database;
+    let database = connection.database + `_${env};
     let path = connection.database ? '/' + connection.database : '';
     let url = connection.dialect + '://' + auth + '@' + connection.host + ':' + connection.port + path;
 
     if (connection.dialect === 'sqlite') {
-      database = './' + database + '-test.db';
+      database = './' + database + '.db';
       url = 'file:' + database;
     }
 
