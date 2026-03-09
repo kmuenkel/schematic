@@ -12,7 +12,7 @@ module.exports = {
     };
 
     const auth = connection.password ? connection.username + ':' + connection.password : connection.username;
-    let database = connection.database + `_${env};
+    let database = connection.database + `_${env}`;
     let path = connection.database ? '/' + connection.database : '';
     let url = connection.dialect + '://' + auth + '@' + connection.host + ':' + connection.port + path;
 
