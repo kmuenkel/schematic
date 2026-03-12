@@ -1,11 +1,12 @@
 import { createModel } from 'schemix';
 import DateTimeMixin from '../mixins/DateTime.mixin';
-import PrimaryIndexMixin from '../mixins/PrimaryIndex.mixin';
+import IdMixin from '../mixins/Id.mixin';
 import CombinatorEnum from '../enums/TypeDeclarationCombinator.enum';
 import RelationEnum from '../enums/TypeDeclarationRelation.enum';
+import UuidMixin from '../mixins/Uuid.mixin.ts';
 
 export default createModel((TypeDeclarationModel) => {
-  TypeDeclarationModel.mixin(PrimaryIndexMixin())
+  TypeDeclarationModel.mixin(IdMixin()).mixin(UuidMixin())
     .enum('combinator', CombinatorEnum)
     .enum('parent_relation', RelationEnum)
     .string('index_name', { optional: true })

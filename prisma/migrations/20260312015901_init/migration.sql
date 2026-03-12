@@ -1,6 +1,7 @@
 -- CreateTable
 CREATE TABLE "classifier_relationship" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "type" TEXT NOT NULL,
     "from_classifier_id" BIGINT NOT NULL,
     "to_classifier_id" BIGINT NOT NULL,
@@ -14,6 +15,7 @@ CREATE TABLE "classifier_relationship" (
 -- CreateTable
 CREATE TABLE "classifiers" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "type" TEXT NOT NULL,
     "style" JSONB NOT NULL,
@@ -27,6 +29,7 @@ CREATE TABLE "classifiers" (
 -- CreateTable
 CREATE TABLE "groups" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "parent_id" BIGINT,
     "group_type" TEXT NOT NULL,
@@ -39,6 +42,7 @@ CREATE TABLE "groups" (
 -- CreateTable
 CREATE TABLE "type_declarations" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "combinator" TEXT NOT NULL,
     "parent_relation" TEXT NOT NULL,
     "index_name" TEXT,
@@ -51,6 +55,7 @@ CREATE TABLE "type_declarations" (
 -- CreateTable
 CREATE TABLE "members" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "optional" BOOLEAN NOT NULL,
     "default" TEXT,
@@ -69,6 +74,7 @@ CREATE TABLE "members" (
 -- CreateTable
 CREATE TABLE "methods" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "visibility" TEXT NOT NULL,
     "classifier_id" BIGINT NOT NULL,
@@ -82,6 +88,7 @@ CREATE TABLE "methods" (
 -- CreateTable
 CREATE TABLE "parameters" (
     "id" BIGINT NOT NULL PRIMARY KEY,
+    "uuid" TEXT NOT NULL,
     "name" TEXT,
     "declaration_id" BIGINT NOT NULL,
     "member_id" BIGINT NOT NULL,
@@ -96,16 +103,37 @@ CREATE TABLE "parameters" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "classifier_relationship_uuid_key" ON "classifier_relationship"("uuid");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "classifiers_name_key" ON "classifiers"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "classifiers_uuid_key" ON "classifiers"("uuid");
 
 -- CreateIndex
 CREATE INDEX "groups_name_idx" ON "groups"("name");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "groups_uuid_key" ON "groups"("uuid");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "type_declarations_uuid_key" ON "type_declarations"("uuid");
+
+-- CreateIndex
 CREATE INDEX "members_name_idx" ON "members"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "members_uuid_key" ON "members"("uuid");
 
 -- CreateIndex
 CREATE INDEX "methods_name_idx" ON "methods"("name");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "methods_uuid_key" ON "methods"("uuid");
+
+-- CreateIndex
 CREATE INDEX "parameters_name_idx" ON "parameters"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "parameters_uuid_key" ON "parameters"("uuid");

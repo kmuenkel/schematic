@@ -1,11 +1,12 @@
 import { createModel } from 'schemix';
 import DateTimeMixin from '../mixins/DateTime.mixin';
 import ClassifierModel from './Classifier.model';
-import PrimaryIndexMixin from '../mixins/PrimaryIndex.mixin';
+import IdMixin from '../mixins/Id.mixin';
 import IndexMixin from '../mixins/Index.mixin';
+import UuidMixin from '../mixins/Uuid.mixin.ts';
 
 export default createModel((MethodModel) => {
-  MethodModel.mixin(PrimaryIndexMixin())
+  MethodModel.mixin(IdMixin()).mixin(UuidMixin())
     .string('name')
     .string('visibility')
     .bigInt('classifier_id')

@@ -1,10 +1,11 @@
 import { createModel } from 'schemix';
 import DateTimeMixin from '../mixins/DateTime.mixin';
-import PrimaryIndexMixin from '../mixins/PrimaryIndex.mixin';
+import IdMixin from '../mixins/Id.mixin';
 import ClassifierRelationshipModel from './ClassifierRelationship.model.ts';
+import UuidMixin from '../mixins/Uuid.mixin.ts';
 
 export default createModel((ClassifierModel) => {
-  ClassifierModel.mixin(PrimaryIndexMixin())
+  ClassifierModel.mixin(IdMixin()).mixin(UuidMixin())
     .string('name')
     .string('type')
     .json('style')

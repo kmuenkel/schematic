@@ -1,3 +1,4 @@
+/// <reference path="./schemix.d.ts" />
 import { createSchema } from 'schemix';
 import * as db from '../config/database';
 import {

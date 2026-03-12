@@ -1,9 +1,9 @@
 import { createMixin } from 'schemix';
 
 export default function (...fields: string[]) {
-  return createMixin((Index) => {
+  return createMixin((model) => {
     const fieldSet = fields.join(', ');
 
-    Index.raw(`@@index([${fieldSet}])`);
+    model.raw(`@@index([${fieldSet}])`);
   });
 }

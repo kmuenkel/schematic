@@ -1,13 +1,14 @@
 import { createModel } from 'schemix';
 import DateTimeMixin from '../mixins/DateTime.mixin';
 import IndexMixin from '../mixins/Index.mixin';
-import PrimaryIndexMixin from '../mixins/PrimaryIndex.mixin';
+import IdMixin from '../mixins/Id.mixin';
+import UuidMixin from '../mixins/Uuid.mixin.ts';
 
 export default createModel((GroupModel) => {
-  GroupModel.mixin(PrimaryIndexMixin())
+  GroupModel.mixin(IdMixin()).mixin(UuidMixin())
     .string('name')
     .bigInt('parent_id', { optional: true })
-    .string('group_type')
+    .string('type')
     .json('style', { optional: true })
     .mixin(DateTimeMixin())
     .mixin(IndexMixin('name'))
