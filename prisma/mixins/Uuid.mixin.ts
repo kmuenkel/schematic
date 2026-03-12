@@ -1,6 +1,5 @@
 import { createMixin } from 'schemix';
 import { StringFieldOptions } from 'schemix/dist/typings/prisma-type-options';
-import IndexMixin from './Index.mixin.ts';
 
 export default function (id: string = 'uuid', pk: boolean = false) {
   return createMixin((model) => {
