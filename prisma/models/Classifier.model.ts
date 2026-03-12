@@ -1,4 +1,4 @@
-import { createModel, PrismaModel } from 'schemix';
+import { createModel } from 'schemix';
 import DateTimeMixin from '../mixins/DateTime.mixin';
 import PrimaryIndexMixin from '../mixins/PrimaryIndex.mixin';
 import ClassifierRelationshipModel from './ClassifierRelationship.model.ts';
