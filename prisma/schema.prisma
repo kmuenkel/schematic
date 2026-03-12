@@ -19,6 +19,7 @@ enum TypeDeclarationRelation {
 
 model ClassifierRelationship {
   id                 BigInt     @id @default(autoincrement())
+  uuid               String     @default(uuid())
   type               String
   from_classifier_id BigInt
   to_classifier_id   BigInt
@@ -28,11 +29,13 @@ model ClassifierRelationship {
   from_classifier    Classifier @relation(name: "from_relationship", fields: [from_classifier_id], references: [id])
   to_classifier      Classifier @relation(name: "to_relationship", fields: [to_classifier_id], references: [id])
 
+  @@unique([uuid])
   @@map("classifier_relationship")
 }
 
 model Classifier {
   id                 BigInt                   @id @default(autoincrement())
+  uuid               String                   @default(uuid())
   name               String
   type               String
   style              Json
@@ -47,26 +50,30 @@ model Classifier {
   methods            Method[]
 
   @@unique([name])
+  @@unique([uuid])
   @@map("classifiers")
 }
 
 model Group {
   id         BigInt   @id @default(autoincrement())
+  uuid       String   @default(uuid())
   name       String
   parent_id  BigInt?
-  group_type String
+  type       String
   style      Json?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   parent     Group?   @relation(name: "group", fields: [parent_id], references: [id])
   groups     Group[]  @relation(name: "group")
 
+  @@unique([uuid])
   @@index([name])
   @@map("groups")
 }
 
 model TypeDeclaration {
   id                BigInt                    @id @default(autoincrement())
+  uuid              String                    @default(uuid())
   combinator        TypeDeclarationCombinator
   parent_relation   TypeDeclarationRelation
   index_name        String?
@@ -78,11 +85,13 @@ model TypeDeclaration {
   members           Member[]
   parameters        Parameter[]
 
+  @@unique([uuid])
   @@map("type_declarations")
 }
 
 model Member {
   id             BigInt          @id @default(autoincrement())
+  uuid           String          @default(uuid())
   name           String
   optional       Boolean
   default        String?
@@ -97,12 +106,14 @@ model Member {
   classifier     Classifier      @relation(fields: [classifier_id], references: [id])
   declaration    TypeDeclaration @relation(fields: [declaration_id], references: [id])
 
+  @@unique([uuid])
   @@index([name])
   @@map("members")
 }
 
 model Method {
   id            BigInt      @id @default(autoincrement())
+  uuid          String      @default(uuid())
   name          String
   visibility    String
   classifier_id BigInt
@@ -113,12 +124,14 @@ model Method {
   classifier    Classifier  @relation(fields: [classifier_id], references: [id])
   parameters    Parameter[]
 
+  @@unique([uuid])
   @@index([name])
   @@map("methods")
 }
 
 model Parameter {
   id             BigInt          @id @default(autoincrement())
+  uuid           String          @default(uuid())
   name           String?
   declaration_id BigInt
   member_id      BigInt
@@ -131,6 +144,7 @@ model Parameter {
   declaration    TypeDeclaration @relation(fields: [declaration_id], references: [id])
   member         Method          @relation(fields: [member_id], references: [id])
 
+  @@unique([uuid])
   @@index([name])
   @@map("parameters")
 }
