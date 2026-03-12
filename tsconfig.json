@@ -20,5 +20,5 @@
     "checkJs": false,
     "allowImportingTsExtensions": true
   },
-  "include": ["src/main/index.ts", "electron/**/*", "public/**/*"]
+  "include": ["src/main/index.ts", "electron/**/*", "public/**/*", "prisma/**/*"]
 }

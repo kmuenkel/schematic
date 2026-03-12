@@ -1,0 +1,136 @@
+datasource database {
+  provider     = "sqlite"
+  relationMode = "foreignKeys"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum TypeDeclarationCombinator {
+  and @map("&")
+  or  @map("|")
+}
+
+enum TypeDeclarationRelation {
+  key
+  value
+}
+
+model ClassifierRelationship {
+  id                 BigInt     @id @default(autoincrement())
+  type               String
+  from_classifier_id BigInt
+  to_classifier_id   BigInt
+  style              Json
+  created_at         DateTime   @default(now())
+  updated_at         DateTime   @updatedAt
+  from_classifier    Classifier @relation(name: "from_relationship", fields: [from_classifier_id], references: [id])
+  to_classifier      Classifier @relation(name: "to_relationship", fields: [to_classifier_id], references: [id])
+
+  @@map("classifier_relationship")
+}
+
+model Classifier {
+  id                 BigInt                   @id @default(autoincrement())
+  name               String
+  type               String
+  style              Json
+  visibility         String
+  is_static          Boolean
+  inheritance        String
+  created_at         DateTime                 @default(now())
+  updated_at         DateTime                 @updatedAt
+  from_relationships ClassifierRelationship[] @relation(name: "from_relationship")
+  to_relationships   ClassifierRelationship[] @relation(name: "to_relationship")
+  members            Member[]
+  methods            Method[]
+
+  @@unique([name])
+  @@map("classifiers")
+}
+
+model Group {
+  id         BigInt   @id @default(autoincrement())
+  name       String
+  parent_id  BigInt?
+  group_type String
+  style      Json?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  parent     Group?   @relation(name: "group", fields: [parent_id], references: [id])
+  groups     Group[]  @relation(name: "group")
+
+  @@index([name])
+  @@map("groups")
+}
+
+model TypeDeclaration {
+  id                BigInt                    @id @default(autoincrement())
+  combinator        TypeDeclarationCombinator
+  parent_relation   TypeDeclarationRelation
+  index_name        String?
+  parent_id         BigInt?
+  created_at        DateTime                  @default(now())
+  updated_at        DateTime                  @updatedAt
+  parent            TypeDeclaration?          @relation(name: "type_declaration", fields: [parent_id], references: [id])
+  type_declarations TypeDeclaration[]         @relation(name: "type_declaration")
+  members           Member[]
+  parameters        Parameter[]
+
+  @@map("type_declarations")
+}
+
+model Member {
+  id             BigInt          @id @default(autoincrement())
+  name           String
+  optional       Boolean
+  default        String?
+  type           String
+  classifier_id  BigInt
+  declaration_id BigInt
+  is_static      Boolean
+  is_readonly    Boolean
+  attribute      String?
+  created_at     DateTime        @default(now())
+  updated_at     DateTime        @updatedAt
+  classifier     Classifier      @relation(fields: [classifier_id], references: [id])
+  declaration    TypeDeclaration @relation(fields: [declaration_id], references: [id])
+
+  @@index([name])
+  @@map("members")
+}
+
+model Method {
+  id            BigInt      @id @default(autoincrement())
+  name          String
+  visibility    String
+  classifier_id BigInt
+  is_static     Boolean
+  inheritance   String
+  created_at    DateTime    @default(now())
+  updated_at    DateTime    @updatedAt
+  classifier    Classifier  @relation(fields: [classifier_id], references: [id])
+  parameters    Parameter[]
+
+  @@index([name])
+  @@map("methods")
+}
+
+model Parameter {
+  id             BigInt          @id @default(autoincrement())
+  name           String?
+  declaration_id BigInt
+  member_id      BigInt
+  optional       Boolean
+  type           String
+  default        String?
+  order          Int
+  created_at     DateTime        @default(now())
+  updated_at     DateTime        @updatedAt
+  declaration    TypeDeclaration @relation(fields: [declaration_id], references: [id])
+  member         Method          @relation(fields: [member_id], references: [id])
+
+  @@index([name])
+  @@map("parameters")
+}

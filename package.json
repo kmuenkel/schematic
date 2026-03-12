@@ -54,7 +54,7 @@
     "make": "electron-forge make",
     "publish": "electron-forge publish",
     "prisma:studio": "npx prisma studio",
-    "prisma:build": "npx ts-node -P tsconfig.node.json ./prisma/index.ts",
+    "prisma:build": "npx ts-node -P tsconfig.node.json ./prisma/index.ts; npx prisma format",
     "prisma:migrate": "npm run prisma:build; npx prisma migrate dev --name init"
   },
   "husky": {

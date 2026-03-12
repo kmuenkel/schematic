@@ -5,14 +5,14 @@ import {
   PrismaDataSourceProvider,
   PrismaDataSourceRelationMode,
 } from 'schemix/dist/typings/prisma-datasource';
+import './helpers/Mixin.decorator';
 import { config } from 'dotenv';
 
 config();
 
 const dbConfig = db.connection(process.env.NODE_ENV);
-
 const relationMode: PrismaDataSourceRelationMode = dbConfig.url.includes('prdb') ? 'prisma' : 'foreignKeys';
-const datasource : Omit<PrismaDataSourceOptions, 'url'> = {
+const datasource: Omit<PrismaDataSourceOptions, 'url'> = {
   provider: dbConfig.dialect as PrismaDataSourceProvider,
   relationMode: relationMode,
 };
