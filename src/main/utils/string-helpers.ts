@@ -8,3 +8,10 @@ export const pluralize = (str: string) => str.endsWith('y') ? `${str.slice(0, -1
 export const singularize = (str: string) => str.endsWith('ies') ? `${str.slice(0, -3)}y` : str.endsWith('s') ? str.slice(0, -1) : str;
 export const truncate = (str: string, length: number) => str.length > length ? `${str.slice(0, length - 3)}...` : str;
 export const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export const replaceLast = (str: string, from: string, to: string) => {
+  const lastIndex = str.lastIndexOf(from);
+  if (lastIndex === -1) return str;
+
+  return str.slice(0, lastIndex) + to + str.slice(lastIndex + from.length);
+}

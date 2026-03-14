@@ -6,8 +6,10 @@ import IdMixin from '../mixins/Id.mixin';
 import IndexMixin from '../mixins/Index.mixin';
 import UuidMixin from '../mixins/Uuid.mixin.ts';
 
-export default createModel((ParameterModel) => {
-  ParameterModel.mixin(IdMixin()).mixin(UuidMixin())
+export default createModel((model) => {
+  model
+    .mixin(IdMixin())
+    .mixin(UuidMixin())
     .string('name', { length: 50, optional: true })
     .bigInt('declaration_id')
     .bigInt('member_id')

@@ -4,8 +4,10 @@ import IdMixin from '../mixins/Id.mixin';
 import ClassifierRelationshipModel from './ClassifierRelationship.model.ts';
 import UuidMixin from '../mixins/Uuid.mixin.ts';
 
-export default createModel((ClassifierModel) => {
-  ClassifierModel.mixin(IdMixin()).mixin(UuidMixin())
+export default createModel((model) => {
+  model
+    .mixin(IdMixin())
+    .mixin(UuidMixin())
     .string('name')
     .string('type')
     .json('style')

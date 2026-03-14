@@ -1,58 +1,140 @@
-import { Dto } from '../../dtos/dto.interface';
-import { Model } from '../entities/model';
+import { PrismaClient, Prisma } from '@prisma/client';
+import { isUuid } from '../../../src/main/utils/uuid';
+import { pascalCase, replaceLast } from '../../../src/main/utils/string-helpers';
 
-export abstract class Repository {
-  protected constructor(public dto: Dto) {}
+type Function = (...args: any[]) => any;
+type MethodOf<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T];
 
-  public save(): boolean {
-    const existingModel = this.getByUuid();
+type ClientNames = Prisma.TypeMap['meta']['modelProps'];
+type Clients = PrismaClient[ClientNames];
+type ClientActions = MethodOf<Clients>;
 
-    if (existingModel) {
-      return this.update();
+type Action<T extends ClientNames, A extends ClientActions> = Client<T>[A];
+type ActionReturn<T extends ClientNames, A extends ClientActions> = ReturnType<Action<T, A>>;
+type MethodStub<T extends ClientNames, A extends ClientActions> = (args: Args<T, A>) => ActionReturn<T, A>;
+type ActionStub<T extends ClientNames, A extends ClientActions> = { [K in A]: MethodStub<T, A> };
+
+type Savable = MethodOf<Pick<Clients, Extract<ClientActions, 'update' | 'create'>>>;
+type Client<T extends ClientNames> = Pick<typeof PrismaClient.prototype, T>[T];
+type Delegate<T extends ClientNames, O extends ClientActions> = Client<T>[O];
+type Args<T extends ClientNames, O extends ClientActions = ClientActions> = NonNullable<Parameters<Delegate<T, O>>['0']>;
+type Payload<T extends ClientNames, O extends Savable = Savable> = Args<T, O>['data'];
+
+type Queryable = MethodOf<Pick<Clients, Extract<ClientActions, 'findFirst' | 'findMany' | 'update' | 'delete'>>>;
+type EagerLoads<T extends ClientNames, O extends Queryable = Queryable> = Args<T, O>['include'];
+type Conditions<T extends ClientNames, O extends Queryable = Queryable> = Args<T, O>['where'];
+
+export class Repository<T extends ClientNames> {
+  protected constructor(
+    protected prisma: PrismaClient = new PrismaClient(),
+    private clientName?: ClientNames,
+  ) {}
+
+  public save<A extends Savable = Savable>(payload: Payload<T, A>) {
+    const id = this.getKeyNames().reduce((previousIdValue, currentIdField) => {
+      return previousIdValue ?? payload[currentIdField];
+    }) as Payload<T>;
+
+    return id && this.retrieve(id)
+      ? this.update(id, payload as Payload<T, 'update'>)
+      : this.create(payload as Payload<T, 'create'>);
+  }
+
+  public delete(id: Payload<T>) {
+    const client = this.getClient() as unknown as ActionStub<T, 'delete'>;
+    const query = this.queryById(id) as Args<T, 'delete'>;
+
+    return client.delete(query);
+  }
+
+  public retrieve(id: Payload<T>, eager?: EagerLoads<T, 'findFirst'>): ActionReturn<T, 'findFirst'> | undefined {
+    const client = this.getClient() as unknown as ActionStub<T, 'findFirst'>;
+    const query = this.queryById(id) as Args<T, 'findFirst'>;
+
+    if (eager) {
+      query.include = eager;
     }
 
-    return this.create();
+    return client.findFirst(query);
   }
 
-  public delete(): boolean {
-    const model = this.getByUuid();
+  public retrieveAll(conditions: Conditions<T, 'findMany'>, eager?: EagerLoads<T, 'findMany'>): ActionReturn<T, 'findMany'> | undefined {
+    const client = this.getClient() as unknown as ActionStub<T, 'findMany'>;
+    const query = { where: conditions } as Args<T, 'findMany'>;
 
-    if (!model) {
-      return false;
+    if (eager) {
+      query.include = eager;
     }
 
-    // In a real implementation, this would typically involve
-    // database operations to remove the record
-    return true;
+    return client.findMany(query);
   }
 
-  public abstract get(): Dto;
+  public create(payload: Payload<T, 'create'>) {
+    const client = this.getClient() as unknown as ActionStub<T, 'create'>;
+    const query = { data: payload } as Args<T, 'create'>;
 
-  protected abstract getModel(): Model;
-
-  private getByUuid(): Model | null {
-    // In a real implementation, this would query the database
-    // using the UUID from the DTO and return the corresponding model
-    return null;
+    return client.create(query);
   }
 
-  private create(): boolean {
-    const model = this.getModel();
+  public update(id: Payload<T>, payload: Payload<T, 'update'>) {
+    const client = this.getClient() as unknown as ActionStub<T, 'update'>;
+    const query = {
+      where: this.queryById(id).where,
+      data: payload,
+    } as Args<T, 'update'>;
 
-    // In a real implementation, this would involve
-    // database operations to insert the new record
-    return true;
+    return client.update(query);
   }
 
-  private update(): boolean {
-    const model = this.getByUuid();
+  protected getClientName() {
+    const currentRepositoryName = this.constructor.name;
+    const modelName = replaceLast(currentRepositoryName, 'Repository', '');
 
-    if (!model) {
-      return false;
+    return this.clientName ?? (modelName.toLowerCase() as T);
+  }
+
+  protected getClient() {
+    const clientName = this.getClientName();
+
+    return this.prisma[clientName] as Client<T>;
+  }
+
+  protected queryById(id: Payload<T>) {
+    const keyNames = this.getKeyNames();
+    const conditions = { OR: [] as any[] } satisfies Conditions<T>;
+    const query = { where: conditions } satisfies Args<T, Queryable>;
+
+    return keyNames.reduce((query, keyName) => {
+      if (id) {
+        query.where.OR.push({ [keyName]: this.transformKeyValue(id) });
+      }
+
+      return query;
+    }, query) satisfies Args<T, Queryable>;
+  }
+
+  protected transformKeyValue(id: any): string | number | bigint {
+    const isString = (num: any): num is string => typeof num === 'string';
+    const isNumber = (num: any): num is number => typeof num === 'number';
+    const isNumericString = (num: any): num is string => isString(num) && !isNaN(Number(num));
+    const isNumeric = (num: any): num is string | number => isNumber(num) || isNumericString(num);
+
+    switch (true) {
+      case isString(id) && isUuid(id):
+        return String(id);
+      case isNumeric(id):
+        return BigInt(id);
+      default:
+        throw new Error('Invalid id type: ' + typeof id);
     }
+  }
 
-    // In a real implementation, this would involve
-    // database operations to update the existing record
-    return true;
+  protected getKeyNames() {
+    const modelName = pascalCase(this.getClientName());
+    const models = Prisma.dmmf.datamodel.models;
+    const model = models.find((model) => model.name === modelName);
+    const uniqueFields = model?.fields.filter((field) => field.isId || field.isUnique);
+
+    return (uniqueFields?.map((field) => field.name) ?? []) as (keyof Payload<T>)[];
   }
 }

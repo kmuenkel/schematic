@@ -4,8 +4,10 @@ import ClassifierModel from './Classifier.model';
 import IdMixin from '../mixins/Id.mixin';
 import UuidMixin from '../mixins/Uuid.mixin.ts';
 
-export default createModel((ClassifierRelationshipModel) => {
-  ClassifierRelationshipModel.mixin(IdMixin()).mixin(UuidMixin())
+export default createModel((model) => {
+  model
+    .mixin(IdMixin())
+    .mixin(UuidMixin())
     .string('type')
     .bigInt('from_classifier_id')
     .bigInt('to_classifier_id')
@@ -14,12 +16,12 @@ export default createModel((ClassifierRelationshipModel) => {
     .relation('from_classifier', ClassifierModel, {
       name: 'from_relationship',
       fields: ['from_classifier_id'],
-      references: ['id']
+      references: ['id'],
     })
     .relation('to_classifier', ClassifierModel, {
       name: 'to_relationship',
       fields: ['to_classifier_id'],
-      references: ['id']
+      references: ['id'],
     })
     .map('classifier_relationship');
 });

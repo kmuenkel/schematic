@@ -5,8 +5,10 @@ import IdMixin from '../mixins/Id.mixin';
 import IndexMixin from '../mixins/Index.mixin';
 import UuidMixin from '../mixins/Uuid.mixin.ts';
 
-export default createModel((MethodModel) => {
-  MethodModel.mixin(IdMixin()).mixin(UuidMixin())
+export default createModel((model) => {
+  model
+    .mixin(IdMixin())
+    .mixin(UuidMixin())
     .string('name')
     .string('visibility')
     .bigInt('classifier_id')
