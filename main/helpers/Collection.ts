@@ -8,7 +8,7 @@ export const isRecord = <T>(object: unknown): object is ItemRecord<T> =>
 
 export const isArray = <T>(array: unknown): array is ItemArray<T> => Array.isArray(array);
 
-export class UnexpectedHandlerReturn extends Error {
+export class InvalidItemException extends Error {
   items: Items<any> | null = null;
   given: any = null;
 }
@@ -27,7 +27,7 @@ export default class Collection<T = any> implements IterableIterator<T> {
         const keyIsMethod = key in Object.getPrototypeOf(self);
         const keyIsProperty = Object.prototype.hasOwnProperty.call(self, key);
 
-        return keyIsMethod || keyIsProperty ? Reflect.get(self, key, proxy) : self.get(typedKey);
+        return keyIsMethod || keyIsProperty ? Reflect.get(self, key, proxy) : self.getItem(typedKey);
       },
       set(self, key, value, proxy) {
         const typedKey = isArray(self.getItems()) ? Number(key) : String(key);
@@ -37,7 +37,7 @@ export default class Collection<T = any> implements IterableIterator<T> {
           return Reflect.set(self, key, value, proxy);
         }
 
-        self.set(typedKey, value);
+        self.setItem(value, typedKey);
 
         return true;
       },
@@ -83,18 +83,8 @@ export default class Collection<T = any> implements IterableIterator<T> {
 
   getKeys = () => this.keys;
 
-  get(key: string | number): T {
+  getItem(key: string | number): T {
     return isArray<T>(this.items) ? this.items[Number(key)] : this.items[String(key)];
-  }
-
-  set(key: string | number, value: any) {
-    if (isArray<T>(this.items)) {
-      this.items[Number(key)] = value;
-
-      return;
-    }
-
-    this.items[String(key)] = value;
   }
 
   *each() {
@@ -113,7 +103,9 @@ export default class Collection<T = any> implements IterableIterator<T> {
     }
   }
 
-  meld<N = T, K extends (string | number) = string | number>(callback: (value: T, key: K) => Item<N> | void): Collection<N> {
+  meld<N = T, K extends string | number = string | number>(
+    callback: (value: T, key: K) => Item<N> | void,
+  ): Collection<N> {
     const initialItems: Items<N> = isArray<T>(this.items) ? [] : {};
     const newItems: Items<N> = [...this.each()].reduce((items, [key, value]) => {
       const newItem = callback(value, key as K);
@@ -122,11 +114,9 @@ export default class Collection<T = any> implements IterableIterator<T> {
         return [...items, ...newItem] as ItemArray<N>;
       } else if (isRecord<N>(newItem) && isRecord<N>(items)) {
         return { ...items, ...newItem } as ItemRecord<N>;
-      } else if (newItem === undefined) {
-        return items;
       }
 
-      this.throwHandlerException(newItem);
+      return items;
     }, initialItems);
 
     // return this.setItems(newItems as unknown as Items<T>) as unknown as Collection<N>;
@@ -134,15 +124,15 @@ export default class Collection<T = any> implements IterableIterator<T> {
     return this.setItems(newItems);
   }
 
-  setItem(value: T, key?: string | number | (typeof this.items extends Array<T> ? null : never)) {
-    if (isArray<T>(this.items)) {
-      if (key !== null) {
-        this.items[Number(key)] = value;
-      } else {
-        this.items.push(value);
-      }
-    } else {
+  setItem(value: T): void;
+  setItem(value: T, key: string | number): void;
+  setItem(value: T, key?: string | number | (typeof this.items extends Array<T> ? undefined : never)) {
+    if (isRecord<T>(this.items) && key !== undefined) {
       this.items[String(key)] = value;
+    } else if (isArray<T>(this.items)) {
+      key !== undefined ? (this.items[Number(key)] = value) : this.items.push(value);
+    } else {
+      this.throwInvalidItemException(key);
     }
 
     return this.setItems(this.items);
@@ -158,8 +148,8 @@ export default class Collection<T = any> implements IterableIterator<T> {
     return this.setItems(this.items);
   }
 
-  throwHandlerException(given?: any): never {
-    const error = new UnexpectedHandlerReturn('Handler return type mismatch with collection items.');
+  throwInvalidItemException(given?: any): never {
+    const error = new InvalidItemException('Parameter mismatch with current set.');
     error.items = this.items;
     error.given = given;
 

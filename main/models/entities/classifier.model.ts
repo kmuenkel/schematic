@@ -10,11 +10,11 @@ import { Collection } from 'typescript-collections';
 export class Classifier extends Model {
   private id: number;
   private name: string;
-  private type: string;
+  private type: (typeof ClassifierType)[keyof typeof ClassifierType];
   private style: string;
-  private visibility: string;
+  private visibility: (typeof Visibility)[keyof typeof Visibility];
   private isStatic: boolean;
-  private inheritance: string;
+  private inheritance: (typeof Inheritance)[keyof typeof Inheritance];
   private groups: Collection<Group> = new Collection<Group>();
   private members: Collection<Member> = new Collection<Member>();
   private methods: Collection<Method> = new Collection<Method>();

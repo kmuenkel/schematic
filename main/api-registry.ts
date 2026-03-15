@@ -7,15 +7,16 @@ const debugLog = (event: IpcMainInvokeEvent, model: UMLModel) => {
   return true;
 };
 
-type MethodKeys<T> = {
-  [K in keyof T]: T[K] extends (...args: any[]) => any ? K : never;
+type Function = (...args: any[]) => any;
+type MethodOf<T> = {
+  [K in keyof T]: T[K] extends Function ? K : never;
 }[keyof T];
 
 interface ApiRegistry {
   [key: string]: {
     mainMethod: keyof typeof ipcMain;
     mainHandler: (event: IpcMainInvokeEvent, ...args: any[]) => any;
-    renderMethod: MethodKeys<typeof ipcRenderer>;
+    renderMethod: MethodOf<typeof ipcRenderer>;
   };
 }
 

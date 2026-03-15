@@ -1,6 +1,6 @@
 import { SearchableDto } from './searchable.dto';
 import { ClassifierDto } from './classifier.dto';
-import { Collection } from '../../collection';
+import Collection from '../helpers/Collection';
 
 export class GroupDto extends SearchableDto {
   public name: string;
@@ -15,12 +15,12 @@ export class GroupDto extends SearchableDto {
   }
 
   public addClassifier(classifier: ClassifierDto): this {
-    this.classifiers.add(classifier);
+    this.classifiers.setItem(classifier);
     return this;
   }
 
   public removeClassifier(classifier: ClassifierDto): this {
-    this.classifiers.remove(classifier);
+    this.classifiers.removeItem(classifier);
     return this;
   }
 }

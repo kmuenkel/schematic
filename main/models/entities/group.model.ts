@@ -4,6 +4,7 @@ import { GroupType } from '../group-type.enum';
 export class Group extends Model {
   private id: number;
   private name: string;
+  private type: string;
   private parentId: number | null;
   private style: string;
   private parentGroup: Group | null;
@@ -16,9 +17,8 @@ export class Group extends Model {
     return this.name;
   }
 
-  public getGroupType(): GroupType {
-    // Assuming the name property corresponds to the group type
-    return this.name as GroupType;
+  public getType(): GroupType {
+    return this.type as GroupType;
   }
 
   public getParent(): Group | null {
