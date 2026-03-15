@@ -18,6 +18,8 @@
     "sourceMap": true,
     "allowJs": true,
     "checkJs": false,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "include": ["src/main/index.ts", "electron/**/*", "public/**/*"]
 }
