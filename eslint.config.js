@@ -1,6 +1,7 @@
 // eslint.config.js (ESLint 9 flat config)
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import globals from 'webpack';
 
 export default [
   // Global ignores (replace your .eslintignore)
@@ -19,7 +20,8 @@ export default [
     files: [
       'src/main/**/*.{ts,tsx,js,jsx}',
       'electron/**/*.{ts,tsx,js,jsx}',
-      'main/**/*.{ts,tsx,js,jsx}'
+      'main/**/*.{ts,tsx,js,jsx}',
+      'config/**/*.{ts,js}'
     ],
     rules: {
       'no-case-declarations': 'off',
@@ -30,6 +32,7 @@ export default [
       'no-prototype-builtins': 'off',
       'no-useless-escape': 'off',
       'prefer-const': 'off',
+      'no-fallthrough': 'off',
 
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/ban-types': 'off',
@@ -39,7 +42,10 @@ export default [
       '@typescript-eslint/no-unsafe-declaration-merging': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-empty-object-type': 'off',
-      // '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+    languageOptions: {
+      ...globals.node,
     },
   },
 ];
