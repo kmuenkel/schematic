@@ -49,7 +49,9 @@
     "docs:copy-api": "cp lib/es6/apollon-editor.d.ts lib/es6/typings.d.ts lib/es6/compat/helpers.d.ts docs/user/api && cp lib/es6/packages/diagram-type.d.ts docs/dev/api",
     "docs:prepare": "npm run docs:copy-api && cd docs && pip3 install -r requirements.txt",
     "docs:build": "cd docs && make clean && make html",
-    "docs:watch": "npm run docs:build && serve -p 8088 docs/build/html & chokidar \"docs/source/**/*\" \"docs/images/**/*\" -c \"npm run docs:build\""
+    "docs:watch": "npm run docs:build && serve -p 8088 docs/build/html & chokidar \"docs/source/**/*\" \"docs/images/**/*\" -c \"npm run docs:build\"",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "husky": {
     "hooks": {
@@ -132,6 +134,13 @@
     "webpack": "5.104.1",
     "webpack-cli": "6.0.1",
     "webpack-dev-server": "5.2.3",
-    "webpack-merge": "6.0.1"
+    "webpack-merge": "6.0.1",
+    "storybook": "^10.2.19",
+    "@storybook/react-webpack5": "^10.2.19",
+    "@storybook/addon-webpack5-compiler-swc": "^4.0.2",
+    "@storybook/addon-a11y": "^10.2.19",
+    "@storybook/addon-docs": "^10.2.19",
+    "@storybook/addon-onboarding": "^10.2.19",
+    "eslint-plugin-storybook": "^10.2.19"
   }
 }

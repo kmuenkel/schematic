@@ -11,3 +11,6 @@ test-report.html
 **/.DS_Store
 .webpack
 *.env
+
+*storybook.log
+storybook-static
