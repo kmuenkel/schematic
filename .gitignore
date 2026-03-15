@@ -9,3 +9,5 @@ dist/
 cypress
 test-report.html
 **/.DS_Store
+.webpack
+*.env
