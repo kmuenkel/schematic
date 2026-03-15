@@ -16,13 +16,14 @@ type ActionStub<T extends ClientNames, A extends ClientActions> = { [K in A]: Me
 
 type Savable = MethodOf<Pick<Clients, Extract<ClientActions, 'update' | 'create'>>>;
 type Client<T extends ClientNames> = Pick<typeof PrismaClient.prototype, T>[T];
-type Delegate<T extends ClientNames, O extends ClientActions> = Client<T>[O];
-type Args<T extends ClientNames, O extends ClientActions = ClientActions> = NonNullable<Parameters<Delegate<T, O>>['0']>;
-type Payload<T extends ClientNames, O extends Savable = Savable> = Args<T, O>['data'];
+type Delegate<T extends ClientNames, A extends ClientActions> = Client<T>[A];
+type Args<T extends ClientNames, A extends ClientActions = ClientActions> = NonNullable<Parameters<Delegate<T, A>>['0']>;
+type Payload<T extends ClientNames, A extends Savable = Savable> = Args<T, A>['data'];
+type PayloadValues<T extends ClientNames> = Payload<T>[keyof Payload<T>];
 
 type Queryable = MethodOf<Pick<Clients, Extract<ClientActions, 'findFirst' | 'findMany' | 'update' | 'delete'>>>;
-type EagerLoads<T extends ClientNames, O extends Queryable = Queryable> = Args<T, O>['include'];
-type Conditions<T extends ClientNames, O extends Queryable = Queryable> = Args<T, O>['where'];
+type EagerLoads<T extends ClientNames, A extends Queryable = Queryable> = Args<T, A>['include'];
+type Conditions<T extends ClientNames, A extends Queryable = Queryable> = Args<T, A>['where'];
 
 export class Repository<T extends ClientNames> {
   protected constructor(
@@ -31,57 +32,55 @@ export class Repository<T extends ClientNames> {
   ) {}
 
   public save<A extends Savable = Savable>(payload: Payload<T, A>) {
-    const id = this.getKeyNames().reduce((previousIdValue, currentIdField) => {
-      return previousIdValue ?? payload[currentIdField];
-    }) as Payload<T>;
+    const id = this.getKeyValue(payload);
 
     return id && this.retrieve(id)
       ? this.update(id, payload as Payload<T, 'update'>)
       : this.create(payload as Payload<T, 'create'>);
   }
 
-  public delete(id: Payload<T>) {
+  public delete<A extends 'delete'>(conditions: PayloadValues<T>): ActionReturn<T, A>;
+  public delete<A extends 'delete'>(conditions: Conditions<T, 'delete'>): ActionReturn<T, A>;
+  public delete(conditions: PayloadValues<T> | Conditions<T, 'delete'>) {
     const client = this.getClient() as unknown as ActionStub<T, 'delete'>;
-    const query = this.queryById(id) as Args<T, 'delete'>;
+    const isId = typeof conditions === 'string' || typeof conditions === 'number';
+    const query = isId ? this.queryById(conditions) : { where: conditions };
 
-    return client.delete(query);
+    return client.delete(query as Args<T, 'delete'>);
   }
 
-  public retrieve(id: Payload<T>, eager?: EagerLoads<T, 'findFirst'>): ActionReturn<T, 'findFirst'> | undefined {
-    const client = this.getClient() as unknown as ActionStub<T, 'findFirst'>;
-    const query = this.queryById(id) as Args<T, 'findFirst'>;
+  public retrieve<A extends 'findFirst'>(conditions: PayloadValues<T>, eager?: EagerLoads<T, A>): ActionReturn<T, A> | undefined;
+  public retrieve<A extends 'findMany'>(conditions: Conditions<T, A>, eager?: EagerLoads<T, A>): ActionReturn<T, A>;
+  public retrieve<A extends 'findFirst' | 'findMany'>(conditions: PayloadValues<T> | Conditions<T, 'findMany'>, eager?: EagerLoads<T, A>) {
+    const client = this.getClient() as unknown as A extends 'findFirst'
+      ? ActionStub<T, 'findFirst'> : ActionStub<T, 'findMany'>;
+    const isId = typeof conditions === 'string' || typeof conditions === 'number';
+    const query = (isId ? this.queryById(conditions) : { where: conditions }) as Args<T, A>;
 
     if (eager) {
       query.include = eager;
     }
 
-    return client.findFirst(query);
+    const result = isId
+      ? (client as ActionStub<T, 'findFirst'>).findFirst(query)
+      : (client as ActionStub<T, 'findMany'>).findMany(query);
+
+    return result ? (result as ActionReturn<T, A>) : undefined;
   }
 
-  public retrieveAll(conditions: Conditions<T, 'findMany'>, eager?: EagerLoads<T, 'findMany'>): ActionReturn<T, 'findMany'> | undefined {
-    const client = this.getClient() as unknown as ActionStub<T, 'findMany'>;
-    const query = { where: conditions } as Args<T, 'findMany'>;
-
-    if (eager) {
-      query.include = eager;
-    }
-
-    return client.findMany(query);
-  }
-
-  public create(payload: Payload<T, 'create'>) {
+  public create<A extends 'create'>(payload: Payload<T, A>) {
     const client = this.getClient() as unknown as ActionStub<T, 'create'>;
-    const query = { data: payload } as Args<T, 'create'>;
+    const query = { data: payload } as Args<T, A>;
 
     return client.create(query);
   }
 
-  public update(id: Payload<T>, payload: Payload<T, 'update'>) {
+  public update<A extends 'update'>(conditions: PayloadValues<T>, payload: Payload<T, A>): ActionReturn<T, A>;
+  public update<A extends 'update'>(conditions: Conditions<T, A>, payload: Payload<T, A>): ActionReturn<T, A>;
+  public update<A extends 'update'>(conditions: PayloadValues<T> | Conditions<T, A>, payload: Payload<T, A>) {
     const client = this.getClient() as unknown as ActionStub<T, 'update'>;
-    const query = {
-      where: this.queryById(id).where,
-      data: payload,
-    } as Args<T, 'update'>;
+    const isId = typeof conditions === 'string' || typeof conditions === 'number';
+    const query = { where: isId ? this.queryById(conditions).where : conditions, data: payload } as Args<T, A>;
 
     return client.update(query);
   }
@@ -99,7 +98,7 @@ export class Repository<T extends ClientNames> {
     return this.prisma[clientName] as Client<T>;
   }
 
-  protected queryById(id: Payload<T>) {
+  protected queryById(id: PayloadValues<T>) {
     const keyNames = this.getKeyNames();
     const conditions = { OR: [] as any[] } satisfies Conditions<T>;
     const query = { where: conditions } satisfies Args<T, Queryable>;
@@ -113,7 +112,7 @@ export class Repository<T extends ClientNames> {
     }, query) satisfies Args<T, Queryable>;
   }
 
-  protected transformKeyValue(id: any): string | number | bigint {
+  protected transformKeyValue(id: PayloadValues<T>): string | bigint {
     const isString = (num: any): num is string => typeof num === 'string';
     const isNumber = (num: any): num is number => typeof num === 'number';
     const isNumericString = (num: any): num is string => isString(num) && !isNaN(Number(num));
@@ -136,5 +135,11 @@ export class Repository<T extends ClientNames> {
     const uniqueFields = model?.fields.filter((field) => field.isId || field.isUnique);
 
     return (uniqueFields?.map((field) => field.name) ?? []) as (keyof Payload<T>)[];
+  }
+
+  protected getKeyValue(payload: Payload<T>): PayloadValues<T> {
+    return this.getKeyNames().reduce((previousIdValue: any, currentIdField) => {
+      return previousIdValue ?? payload[currentIdField];
+    }, null);
   }
 }
