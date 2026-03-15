@@ -4,7 +4,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import {
   apiRegistry,
-  ApiRegistryKey, ApiRegistryMainHandlerReturn,
+  ApiRegistryKey,
+  ApiRegistryMainHandlerReturn,
   ApiRegistryRenderMethodName,
   ApiRegistryRenderMethodProperties,
   ApiRegistryValue,
@@ -21,11 +22,12 @@ console.log('ENV:', process.env.NODE_ENV);
 
 /*****/
 
+type IsAny<T> = 0 extends 1 & T ? true : false;
 type IpcRendererMethod = (typeof ipcRenderer)[ApiRegistryRenderMethodName];
 type IpcRendererMethodReturn = ReturnType<IpcRendererMethod>;
-type IpcRendererMethodReturnResolvedToMain<T> = T extends Promise<infer U>
-  ? Promise<U extends any ? ApiRegistryMainHandlerReturn : U>
-  : (T extends any ? ApiRegistryMainHandlerReturn : T);
+type IpcRendererMethodReturnResolvedToMain<T> =T extends Promise<infer U>
+    ? Promise<IsAny<U> extends true ? ApiRegistryMainHandlerReturn : U>
+    : IsAny<T> extends true ? ApiRegistryMainHandlerReturn : T;
 
 type ApiMap = {
   [key in ApiRegistryKey]: (
