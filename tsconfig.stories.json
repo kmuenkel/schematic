@@ -1,7 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    "declaration": false
   },
   "include": ["src/main/index.ts", "src/stories/**/*", "src/dev/**/*"]
 }
