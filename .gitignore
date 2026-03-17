@@ -11,3 +11,4 @@ test-report.html
 **/.DS_Store
 .webpack
 *.env
+/experiments
