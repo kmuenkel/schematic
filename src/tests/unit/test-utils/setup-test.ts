@@ -7,7 +7,7 @@ Text.size = (layer: ILayer, value: string, styles?: Partial<CSSStyleDeclaration>
 };
 
 // jsdom does not implement ResizeObserver; mock a minimal no-op implementation for libraries relying on it
-if (typeof (window as any).ResizeObserver === 'undefined') {
+if (typeof window !== 'undefined' && typeof (window as any).ResizeObserver === 'undefined') {
   (window as any).ResizeObserver = class {
     observe() {}
     unobserve() {}
@@ -17,7 +17,7 @@ if (typeof (window as any).ResizeObserver === 'undefined') {
 
 // jsdom still lacks native PointerEvent support; provide a minimal polyfill so native
 // event listeners relying on pointer events continue to work in unit tests.
-if (typeof (window as any).PointerEvent === 'undefined') {
+if (typeof window !== 'undefined' && typeof (window as any).PointerEvent === 'undefined') {
   class PointerEventPolyfill extends MouseEvent {
     constructor(type: string, params: PointerEventInit = {}) {
       super(type, params);
