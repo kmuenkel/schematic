@@ -18,13 +18,13 @@ module.exports = {
   collectCoverage: false,
 
   // An array of glob patterns indicating a set of files for which coverage information should be collected
-  collectCoverageFrom: ['src/main/**/*.ts', 'src/main/**/*.tsx'],
+  collectCoverageFrom: ['src/main/**/*.ts', 'src/main/**/*.tsx', 'main/**/*.ts', 'main/**/*.tsx'],
 
   // The directory where Jest should output its coverage files
   coverageDirectory: 'coverage',
 
   // An array of regexp pattern strings used to skip coverage collection
-  coveragePathIgnorePatterns: ['src/main/.*-types.ts'],
+  coveragePathIgnorePatterns: ['src/main/.*-types.ts', 'main/.*-types.ts'],
 
   // Indicates which provider should be used to instrument code for coverage
   coverageProvider: 'v8',
@@ -88,11 +88,25 @@ module.exports = {
   // An enum that specifies notification mode. Requires { notify: true }
   // notifyMode: "failure-change",
 
-  // A preset that is used as a base for Jest's configuration
-  preset: 'ts-jest',
-
   // Run tests from one or more projects
-  // projects: undefined,
+  projects: [
+    {
+      displayName: 'main',
+      preset: 'ts-jest',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/main/tests/**/*.[jt]s?(x)'],
+      testPathIgnorePatterns: ['<rootDir>/main/tests/test-utils/.*'],
+      setupFiles: ['<rootDir>/main/tests/test-utils/setup-env.ts'],
+    },
+    {
+      displayName: 'src',
+      preset: 'ts-jest',
+      testEnvironment: 'jest-environment-jsdom',
+      testMatch: ['<rootDir>/src/tests/unit/**/*.[jt]s?(x)'],
+      testPathIgnorePatterns: ['<rootDir>/src/tests/unit/test-utils/.*'],
+      setupFilesAfterEnv: ['<rootDir>/src/tests/unit/test-utils/setup-test.ts'],
+    },
+  ],
 
   // Use this configuration option to add custom reporters to Jest
   reporters: [
@@ -107,56 +121,6 @@ module.exports = {
       },
     ],
   ],
-
-  // Automatically reset mock state between every test
-  // resetMocks: false,
-
-  // Reset the module registry before running each individual test
-  // resetModules: false,
-
-  // A path to a custom resolver
-  // resolver: undefined,
-
-  // Automatically restore mock state between every test
-  // restoreMocks: false,
-
-  // The root directory that Jest should scan for tests and modules within
-  // rootDir: undefined,
-
-  // A list of paths to directories that Jest should use to search for files in
-  // roots: [
-  //   "<rootDir>"
-  // ],
-
-  // Allows you to use a custom runner instead of Jest's default test runner
-  // runner: "jest-runner",
-
-  // The paths to modules that run some code to configure or set up the testing environment before each test
-  // setupFiles: [],
-
-  // A list of paths to modules that run some code to configure or set up the testing framework before each test
-  setupFilesAfterEnv: ['./src/tests/unit/test-utils/setup-test.ts'],
-
-  // The number of seconds after which a test is considered as slow and reported as such in the results.
-  // slowTestThreshold: 5,
-
-  // A list of paths to snapshot serializer modules Jest should use for snapshot testing
-  // snapshotSerializers: [],
-
-  // The test environment that will be used for testing
-  testEnvironment: 'jest-environment-jsdom',
-
-  // Options that will be passed to the testEnvironment
-  // testEnvironmentOptions: {},
-
-  // Adds a location field to test results
-  // testLocationInResults: false,
-
-  // The glob patterns Jest uses to detect test files
-  testMatch: ['**/tests/unit/**/*.[jt]s?(x)', '**/?(*.)+(spec|test).[tj]s?(x)'],
-
-  // An array of regexp pattern strings that are matched against all test paths, matched tests are skipped
-  testPathIgnorePatterns: ['.*/tests/unit/test-utils/.*'],
 
   // The regexp pattern or array of patterns that Jest uses to detect test files
   // testRegex: [],
