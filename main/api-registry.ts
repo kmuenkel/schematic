@@ -1,5 +1,6 @@
 import { ipcMain, ipcRenderer, IpcMainInvokeEvent } from 'electron';
 import { UMLModel } from '../src/main';
+import { GenerationController } from './controllers/generation.controller.ts';
 
 // Example usage
 const debugLog = (event: IpcMainInvokeEvent, model: UMLModel) => {
@@ -8,9 +9,7 @@ const debugLog = (event: IpcMainInvokeEvent, model: UMLModel) => {
 };
 
 type Function = (...args: any[]) => any;
-type MethodOf<T> = {
-  [K in keyof T]: T[K] extends Function ? K : never;
-}[keyof T];
+type MethodOf<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T];
 
 interface ApiRegistry {
   [key: string]: {
@@ -20,10 +19,36 @@ interface ApiRegistry {
   };
 }
 
+// const config = {
+//   debugLog: debugLog,
+//   generate: new GenerationController().generate,
+// } satisfies ApiRegistry | { [key: string]: ApiRegistry[string]['mainHandler'] };
+//
+// export const apiRegistry = Object.entries(config).reduce((registry: any, [key, value]) => {
+//   registry[key] = {
+//     mainMethod: value.mainMethod ?? 'handle',
+//     mainHandler: typeof value === 'function' ? value : value.mainHandler,
+//     renderMethod: value.renderMethod ?? 'invoke',
+//   };
+//
+//   return registry;
+// }, {}) as {
+//   [K in keyof typeof config]: {
+//     mainMethod: (typeof config)[K] extends { mainMethod: infer H } ? H : 'handle';
+//     mainHandler: (typeof config)[K] extends { mainHandler: infer H } ? H : (typeof config)[K];
+//     renderMethod: (typeof config)[K] extends { renderMethod: infer H } ? H : 'invoke';
+//   };
+// } satisfies ApiRegistry;
+
 export const apiRegistry = {
   debugLog: {
     mainMethod: 'handle',
     mainHandler: debugLog,
+    renderMethod: 'invoke',
+  },
+  generate: {
+    mainMethod: 'handle',
+    mainHandler: new GenerationController().generate,
     renderMethod: 'invoke',
   },
 } satisfies ApiRegistry;
@@ -31,11 +56,12 @@ export const apiRegistry = {
 type DropFirst<T extends any[]> = T extends [any, ...infer Rest] ? Rest : never;
 
 export type ApiRegistryKey = keyof typeof apiRegistry;
-export type ApiRegistryValue = (typeof apiRegistry)[ApiRegistryKey];
+export type ApiRegistryValue<K extends ApiRegistryKey> = (typeof apiRegistry)[K];
 
-export type ApiRegistryRenderMethodName = ApiRegistryValue['renderMethod'];
-export type ApiRegistryRenderMethodProperties = DropFirst<ApiRegistryMainHandlerProperties>;
+export type ApiRegistryMainHandler<K extends ApiRegistryKey> = ApiRegistryValue<K>['mainHandler'];
+export type ApiRegistryRenderMethodName<K extends ApiRegistryKey> = ApiRegistryValue<K>['renderMethod'];
 
-export type ApiRegistryMainHandler = ApiRegistryValue['mainHandler'];
-export type ApiRegistryMainHandlerProperties = Parameters<ApiRegistryMainHandler>;
-export type ApiRegistryMainHandlerReturn = ReturnType<ApiRegistryMainHandler>;
+export type ApiRegistryMainHandlerProperties<K extends ApiRegistryKey> = Parameters<ApiRegistryMainHandler<K>>;
+export type ApiRegistryRenderMethodProperties<K extends ApiRegistryKey> = DropFirst<ApiRegistryMainHandlerProperties<K>>;
+
+export type ApiRegistryMainHandlerReturn<K extends ApiRegistryKey> = ReturnType<ApiRegistryMainHandler<K>>;

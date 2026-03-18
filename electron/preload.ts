@@ -23,20 +23,20 @@ console.log('ENV:', process.env.NODE_ENV);
 /*****/
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
-type IpcRendererMethod = (typeof ipcRenderer)[ApiRegistryRenderMethodName];
-type IpcRendererMethodReturn = ReturnType<IpcRendererMethod>;
-type IpcRendererMethodReturnResolvedToMain<T> =T extends Promise<infer U>
-    ? Promise<IsAny<U> extends true ? ApiRegistryMainHandlerReturn : U>
-    : IsAny<T> extends true ? ApiRegistryMainHandlerReturn : T;
+type IpcRendererMethod<K extends ApiRegistryKey> = (typeof ipcRenderer)[ApiRegistryRenderMethodName<K>];
+type IpcRendererMethodReturn<K extends ApiRegistryKey> = ReturnType<IpcRendererMethod<K>>;
+type IpcRendererMethodReturnResolvedToMain<T, K extends ApiRegistryKey> =T extends Promise<infer U>
+    ? Promise<IsAny<U> extends true ? ApiRegistryMainHandlerReturn<K> : U>
+    : IsAny<T> extends true ? ApiRegistryMainHandlerReturn<K> : T;
 
 type ApiMap = {
-  [key in ApiRegistryKey]: (
-    ...args: ApiRegistryRenderMethodProperties
-  ) => IpcRendererMethodReturnResolvedToMain<IpcRendererMethodReturn>;
+  [K in ApiRegistryKey]: (
+    ...args: ApiRegistryRenderMethodProperties<K>
+  ) => IpcRendererMethodReturnResolvedToMain<IpcRendererMethodReturn<K>, K>;
 };
 
-const mapToRender = (val: ApiRegistryValue, key: ApiRegistryKey) => {
-  const handler: IpcRendererMethod = ipcRenderer[val.renderMethod];
+const mapToRender = <K extends ApiRegistryKey>(val: ApiRegistryValue<K>, key: K) => {
+  const handler: IpcRendererMethod<K> = ipcRenderer[val.renderMethod];
   const channel = kebabCase(key);
   const newValue = (...args: any[]): Promise<any> => handler(channel, ...args);
 
@@ -44,7 +44,7 @@ const mapToRender = (val: ApiRegistryValue, key: ApiRegistryKey) => {
 };
 
 const apiKey = 'api';
-const api = collect(apiRegistry).meld(mapToRender).getItems() as ApiMap;
+const api = collect<ApiRegistryValue<ApiRegistryKey>, ApiRegistryKey>(apiRegistry).meld(mapToRender).getItems() as ApiMap;
 
 contextBridge.exposeInMainWorld(apiKey, api);
 
