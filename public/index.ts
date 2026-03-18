@@ -28,11 +28,17 @@ export const save = () => {
 
   const model: Apollon.UMLModel = editor.model;
 
-  window.api.debugLog(model).then((success: boolean) => console.log(success ? 'Success' : 'Failed'));
-
   localStorage.setItem('apollon', JSON.stringify(model));
   options = { ...options, model };
   return options;
+};
+
+export const generate = () => {
+  if (!editor) return;
+
+  const model: Apollon.UMLModel = editor.model;
+
+  window.api.generate(model).then((success) => console.log(success ? 'Success' : 'Failed'));
 };
 
 export const clear = () => {

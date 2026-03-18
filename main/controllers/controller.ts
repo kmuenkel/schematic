@@ -1,15 +1,15 @@
-import { SchematicDtoBuilder } from '../dtos/schematic-dto.builder';
-import { GroupDto } from '../dtos/group.dto';
+// import { SchematicDtoBuilder } from '../dtos/schematic-dto.builder';
+// import { GroupDto } from '../dtos/group.dto';
 
 export class Controller {
-  private schematicBuilder: SchematicDtoBuilder;
+  // private schematicBuilder: SchematicDtoBuilder;
+  //
+  // public constructor(schematicBuilder: SchematicDtoBuilder) {
+  //   this.schematicBuilder = schematicBuilder;
+  // }
 
-  public constructor(schematicBuilder: SchematicDtoBuilder) {
-    this.schematicBuilder = schematicBuilder;
-  }
-
-  protected resolve(request: Request): GroupDto {
-    // TODO: Implement this
-    return {} as GroupDto;
-  }
+  // protected resolve(request: Request): GroupDto {
+  //   // TODO: Implement this
+  //   return {} as GroupDto;
+  // }
 }
