@@ -9,6 +9,7 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { mainConfig } from './webpack/webpack.main.config';
 import { rendererConfig } from './webpack/webpack.renderer.config';
+import { preloadConfig } from './webpack/webpack.preload.config';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -29,6 +30,7 @@ const config: ForgeConfig = {
             name: 'main_window',
             preload: {
               js: './electron/preload.ts',
+              config: preloadConfig,
             },
           },
           // nodeIntegration: true,

@@ -30,7 +30,8 @@ const createWindow = (): void => {
     // height: 600,
     // width: 800,
     webPreferences: {
-      // nodeIntegration: true,
+      nodeIntegration: true,
+      // sandbox: false,
       preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
     },
   });
@@ -69,13 +70,13 @@ app.whenReady().then(() => {
 
   /*****/
 
-  const mapToMain = (val: ApiRegistryValue, key: ApiRegistryKey) => {
+  const mapToMain = <K extends ApiRegistryKey>(val: ApiRegistryValue<K>, key: K) => {
     const handler = ipcMain[val.mainMethod];
     const channel: string = kebabCase(key);
     handler(channel, val.mainHandler);
   };
 
-  collect(apiRegistry).meld(mapToMain);
+  collect<ApiRegistryValue<ApiRegistryKey>, ApiRegistryKey>(apiRegistry).meld(mapToMain);
 });
 
 app.on('activate', () => {
