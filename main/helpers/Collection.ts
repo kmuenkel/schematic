@@ -1,5 +1,6 @@
+type Key = string | number;
 type ItemArray<T> = T[];
-type ItemRecord<T> = Record<string | number, T>;
+type ItemRecord<T> = Record<Key, T>;
 type Items<T> = ItemArray<T> | ItemRecord<T>;
 type Item<T> = T extends Array<T> ? ItemArray<T> : ItemRecord<T>;
 
@@ -13,9 +14,9 @@ export class InvalidItemException extends Error {
   given: any = null;
 }
 
-export default class Collection<T = any> implements IterableIterator<T> {
+export default class Collection<T = any, KT extends Key = Key> implements IterableIterator<T> {
   private index: number = 0;
-  private keys: (number | string)[] = [];
+  private keys: (Key)[] = [];
   private items: Items<T> = {};
 
   constructor(items: typeof this.items = []) {
@@ -83,7 +84,7 @@ export default class Collection<T = any> implements IterableIterator<T> {
 
   getKeys = () => this.keys;
 
-  getItem(key: string | number): T {
+  getItem(key: Key): T {
     return isArray<T>(this.items) ? this.items[Number(key)] : this.items[String(key)];
   }
 
@@ -103,7 +104,7 @@ export default class Collection<T = any> implements IterableIterator<T> {
     }
   }
 
-  meld<N = T, K extends string | number = string | number>(
+  meld<N = T, K extends KT = KT>(
     callback: (value: T, key: K) => Item<N> | void,
   ): Collection<N> {
     const initialItems: Items<N> = isArray<T>(this.items) ? [] : {};
@@ -125,8 +126,8 @@ export default class Collection<T = any> implements IterableIterator<T> {
   }
 
   setItem(value: T): void;
-  setItem(value: T, key: string | number): void;
-  setItem(value: T, key?: string | number | (typeof this.items extends Array<T> ? undefined : never)) {
+  setItem(value: T, key: Key): void;
+  setItem(value: T, key?: Key | (typeof this.items extends Array<T> ? undefined : never)) {
     if (isRecord<T>(this.items) && key !== undefined) {
       this.items[String(key)] = value;
     } else if (isArray<T>(this.items)) {
@@ -138,7 +139,7 @@ export default class Collection<T = any> implements IterableIterator<T> {
     return this.setItems(this.items);
   }
 
-  removeItem(key: string | number) {
+  removeItem(key: Key) {
     if (isArray<T>(this.items)) {
       delete this.items[Number(key)];
     } else {
@@ -157,4 +158,4 @@ export default class Collection<T = any> implements IterableIterator<T> {
   }
 }
 
-export const collect = <T>(items: Items<T> = []) => new Collection<T>(items);
+export const collect = <T, KT extends Key = Key>(items: Items<T> = []) => new Collection<T, KT>(items);
