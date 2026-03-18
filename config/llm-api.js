@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 module.exports = {
+  model: process.env.LLM_MODEL,
   scheme: process.env.LLM_SCHEME,
   host: process.env.LLM_HOST,
   port: process.env.LLM_PORT,
