@@ -1,26 +1,24 @@
 import { SearchableDto } from '../dtos/searchable.dto';
-import Collection from 'collections';
 import { PromptFormatter } from './prompt-formatter.interface';
 import { ClassifierResponseDto } from './dtos/classifier-response.dto';
+import Collection from '../helpers/Collection';
+import send from './api-adapter';
 
 export class LlmAdapter {
   public scaffoldPromptFormatter: PromptFormatter;
   public verificationPromptFormatter: PromptFormatter;
   public functionalityPromptFormatter?: PromptFormatter;
 
-  public constructor(schematic: SearchableDto, language: string) {
-    // Initialize prompt formatters based on the language
+  public constructor(schematic: SearchableDto, language: string, ) {
     this.scaffoldPromptFormatter = this.initializePromptFormatter(schematic, language, 'scaffold');
     this.verificationPromptFormatter = this.initializePromptFormatter(schematic, language, 'verification');
+
   }
 
-  public transmit(prompt: string): Collection<ClassifierResponseDto> {
-    // Create payload with the prompt
-    const payload = this.makePayload(prompt);
+  public async transmit(structure: Record<string, any>): Collection<ClassifierResponseDto> {
 
-    // Simulate sending request to LLM and receiving response
-    // In a real implementation, this would make an actual API call
-    const response = this.simulateLlmResponse(payload);
+    const payload = this.makePayload(structure);
+    const response = await send('chat', payload);
 
     // Parse the response into ClassifierResponseDto objects
     return new Collection<ClassifierResponseDto>([
@@ -63,13 +61,5 @@ export class LlmAdapter {
     return {
       transform: () => '',
     };
-  }
-
-  private simulateLlmResponse(payload: string): string {
-    // Simulate LLM response based on payload
-    // In a real implementation, this would make an actual HTTP request
-
-    // Return mock data for now to maintain structure
-    return `Generated code based on prompt: ${payload}`;
   }
 }
