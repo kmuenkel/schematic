@@ -1,0 +1,31 @@
+```json
+[
+{{#each classifier}}
+  {
+    "language": "{{language}}",
+    "name": "{{namespace}}\\{{classifier_name}}",
+    "attributes": "{{#each attributes}}<{{attribute}}> {{/each}}{{classifier_type}}",
+    "imports": [
+{{#each imports}}
+      "{{namespace}}\\{{classifier_name}}",
+{{/each}}
+    ],
+    "inherits": [
+{{#each parents}}
+      "{{namespace}}\\{{classifier_name}}",
+{{/each}}
+    ],
+    "properties": [
+{{#each properties}}
+      "{{upper accessibility}} {{name}}: {{type}}",
+{{/each}}
+    ],
+    "methods": [
+{{#each methods}}
+      "{{upper accessibility}} {{#each attributes}}<{{attribute}}> {{/each}}{{name}}({{#each parameters}}{{name}}: {{type}},{{/each}}): {{type}}",
+{{/each}}
+    ]
+  },
+{{/each}}
+]
+```
