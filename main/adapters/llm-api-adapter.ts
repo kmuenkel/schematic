@@ -9,7 +9,8 @@ export default async (action: keyof typeof api.actions, content?: Record<string,
   const basePath = api.scheme + '://' + api.host + ':' + api.port;
   const queryString = queryParams ? '?' + new URLSearchParams(queryParams).toString() : '';
   const route = basePath + '/' + api.actions[action].path + queryString;
-  const body = api.actions[action].verb !== 'GET' ? JSON.stringify(content) : undefined;
+  const json = content ? JSON.stringify(content) : undefined;
+  const body = api.actions[action].verb !== 'GET' ? json : undefined;
   const headers = api.actions[action].headers.reduce((headers: Headers, header) => {
     const setHeaderValue = (headers: Headers, headerValue: string) => {
       headers.append(header.name, headerValue);

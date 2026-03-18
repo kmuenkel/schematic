@@ -15,6 +15,7 @@ type ApiAction = {
 type ApiActionName = 'chat' | 'list' | 'load' | 'download' | 'unload' | 'status';
 
 declare const llmApiConfig: {
+  model: string;
   scheme: ApiScheme;
   host: string;
   port: number;
