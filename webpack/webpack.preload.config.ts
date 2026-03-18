@@ -18,9 +18,14 @@ export const preloadConfig: Configuration = {
   },
   externals: {
     path: 'commonjs path',
+    'node:path': 'commonjs path',
     os: 'commonjs os',
+    'node:os': 'commonjs os',
     crypto: 'commonjs crypto',
+    'node:crypto': 'commonjs crypto',
     fs: 'commonjs fs',
+    'node:fs': 'commonjs fs',
     'fs/promises': 'commonjs fs/promises',
+    'node:fs/promises': 'commonjs fs/promises',
   },
 };

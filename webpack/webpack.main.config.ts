@@ -1,4 +1,6 @@
 import type { Configuration } from 'webpack';
+import CopyPlugin from 'copy-webpack-plugin';
+import { PROMPT_TEMPLATES_DIR, PROMPT_TEMPLATES_SRC } from '../main/constants';
 
 import { rules } from './webpack.rules';
 import { plugins } from './webpack.plugins';
@@ -13,8 +15,17 @@ export const mainConfig: Configuration = {
   module: {
     rules,
   },
-  plugins,
+  plugins: [
+    ...plugins,
+    new CopyPlugin({
+      patterns: [{ from: PROMPT_TEMPLATES_SRC, to: PROMPT_TEMPLATES_DIR }],
+    }),
+  ],
   resolve: {
     extensions: ['.js', '.ts', '.jsx', '.tsx', '.css', '.json'],
+  },
+  node: {
+    __dirname: true,
+    __filename: true,
   },
 };

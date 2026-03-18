@@ -8,12 +8,14 @@ import { WebpackPlugin } from '@electron-forge/plugin-webpack';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { mainConfig } from './webpack/webpack.main.config';
+import { PROMPT_TEMPLATES_SRC } from './main/constants';
 import { rendererConfig } from './webpack/webpack.renderer.config';
 import { preloadConfig } from './webpack/webpack.preload.config';
 
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    extraResource: [PROMPT_TEMPLATES_SRC],
   },
   rebuildConfig: {},
   makers: [new MakerSquirrel({}), new MakerZIP({}, ['darwin']), new MakerRpm({}), new MakerDeb({})],
