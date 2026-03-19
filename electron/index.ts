@@ -1,3 +1,4 @@
+import 'source-map-support/register';
 import { app, BrowserWindow, ipcMain, session } from 'electron';
 import started from 'electron-squirrel-startup';
 import os from 'node:os';
