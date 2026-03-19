@@ -38,7 +38,7 @@ export const generate = () => {
 
   const model: Apollon.UMLModel = editor.model;
 
-  window.api.generate(model).then((success) => console.log(success ? 'Success' : 'Failed'));
+  window.api.generate(model).then((success) => console.log(success));
 };
 
 export const clear = () => {

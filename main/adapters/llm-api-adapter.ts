@@ -1,6 +1,6 @@
 import api from '../../config/llm-api';
 
-export default async (action: keyof typeof api.actions, content?: Record<string, any>, queryParams?: Record<string, any>) => {
+export default async <T = any>(action: keyof typeof api.actions, content?: Record<string, any>, queryParams?: Record<string, any>) => {
   if (!api.actions[action]) {
     throw new Error(`"${action}" action not configured.`);
   }
@@ -23,6 +23,6 @@ export default async (action: keyof typeof api.actions, content?: Record<string,
 
   const expectsJson = headers.get('Accept') === 'application/json';
 
-  return fetch(route, { method, headers, body })
-    .then((response) => (expectsJson ? response.json() : response));
+  return await fetch(route, { method, headers, body })
+    .then<T>((response) => ((expectsJson ? response.json() : response) as T));
 }
