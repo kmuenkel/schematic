@@ -25,9 +25,10 @@ console.log('ENV:', process.env.NODE_ENV);
 type IsAny<T> = 0 extends 1 & T ? true : false;
 type IpcRendererMethod<K extends ApiRegistryKey> = (typeof ipcRenderer)[ApiRegistryRenderMethodName<K>];
 type IpcRendererMethodReturn<K extends ApiRegistryKey> = ReturnType<IpcRendererMethod<K>>;
-type IpcRendererMethodReturnResolvedToMain<T, K extends ApiRegistryKey> =T extends Promise<infer U>
-    ? Promise<IsAny<U> extends true ? ApiRegistryMainHandlerReturn<K> : U>
-    : IsAny<T> extends true ? ApiRegistryMainHandlerReturn<K> : T;
+type PromiseResolution<T> = T extends Promise<infer U> ? PromiseResolution<U> : T;
+type IpcRendererMethodReturnResolvedToMain<T, K extends ApiRegistryKey> = T extends Promise<infer U>
+    ? Promise<IsAny<U> extends true ? PromiseResolution<ApiRegistryMainHandlerReturn<K>> : U>
+    : IsAny<T> extends true ? ApiRegistryMainHandlerReturn<K> : PromiseResolution<T>;
 
 type ApiMap = {
   [K in ApiRegistryKey]: (
