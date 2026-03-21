@@ -37,10 +37,14 @@ export const generate = () => {
   if (!editor) return;
 
   const model: Apollon.UMLModel = editor.model;
-  const languageElm = document.getElementById('language') as HTMLInputElement | null;
+  const languageElm = document.getElementById('language') as HTMLInputElement;
   const language: string = languageElm?.value ? languageElm.value : 'TypeScript';
 
-  window.api.generate(model, language).then((success) => console.log(success));
+  window.api.generate(model, language).then((success) => {
+    console.log(success);
+    languageElm.value = 'Success!';
+    setTimeout(() => languageElm.value = language, 1000);
+  });
 };
 
 export const clear = () => {
