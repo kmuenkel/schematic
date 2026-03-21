@@ -10,7 +10,7 @@ type Variables = {
   [key: string]: any;
 };
 
-type Result = {
+export type Result = {
   functionality: Definition[];
   [key: string]: any;
 };
@@ -34,7 +34,7 @@ export default class FunctionalityPromptService extends PromptService {
 
   protected classifierDependencies(scaffold: Definition, classifiers: Classifier[]) {
     const [ definitionName, ...namespaceParts ] = scaffold.names.given_name.split('\\').reverse();
-    const definitionNamespace = namespaceParts.join('\\');
+    const definitionNamespace = namespaceParts.reverse().join('\\');
 
     const definitionClassifier = classifiers.filter(
       (classifier) =>
