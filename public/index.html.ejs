@@ -78,8 +78,9 @@
         </div>
       </section>
       <section>
-        <h3 class="header">Generate</h3>
+        <h3 class="header">LLM Generation</h3>
         <div class="switch">
+          <label><input id="language" value="TypeScript"/>Language</label>
           <button onclick="apollon.generate()">Generate</button>
         </div>
       </section>
@@ -102,6 +103,12 @@
       <main id="apollon"></main>
     </div>
   </div>
+
+  <script>
+    window.onload = function() {
+      document.getElementById('theming-dark-mode-button').click();
+    };
+  </script>
 </body>
 
 </html>

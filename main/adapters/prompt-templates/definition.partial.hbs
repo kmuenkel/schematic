@@ -1,8 +1,8 @@
 ```json
 [
-{{#each classifier}}
+{{#each classifiers}}
   {
-    "language": "{{language}}",
+    "language": "{{../language}}",
     "name": "{{namespace}}\\{{classifier_name}}",
     "attributes": "{{#each attributes}}<{{attribute}}> {{/each}}{{classifier_type}}",
     "imports": [
@@ -22,7 +22,7 @@
     ],
     "methods": [
 {{#each methods}}
-      "{{upper accessibility}} {{#each attributes}}<{{attribute}}> {{/each}}{{name}}({{#each parameters}}{{name}}: {{type}},{{/each}}): {{type}}",
+  "{{upper accessibility}} {{#each attributes}}<{{attribute}}> {{/each}}{{name}}({{#if (notEmpty parameters)}}{{#each parameters}}{{name}}: {{type}}{{#if default}}={{defaulty}}{{/if}}, {{/each}}{{/if}}): {{type}}",
 {{/each}}
     ]
   },
