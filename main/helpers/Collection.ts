@@ -1,8 +1,11 @@
 type Key = string | number;
 type ItemArray<T> = T[];
-type ItemRecord<T> = Record<Key, T>;
-type Items<T> = ItemArray<T> | ItemRecord<T>;
+type ItemRecord<T, K extends Key = Key> = Record<K, T>;
+type Items<T, K extends Key = Key> = ItemArray<T> | ItemRecord<T, K>;
 type Item<T> = T extends Array<T> ? ItemArray<T> : ItemRecord<T>;
+
+export type GroupedBy<T, Keys extends string[] = string[]> = Keys extends [infer K extends string, ...infer Rest extends string[]]
+  ? Record<K, GroupedBy<T, Rest>> : T;
 
 export const isRecord = <T>(object: unknown): object is ItemRecord<T> =>
   typeof object === 'object' && object !== null && object?.constructor === {}.constructor;
@@ -123,6 +126,52 @@ export default class Collection<T = any, KT extends Key = Key> implements Iterab
     // return this.setItems(newItems as unknown as Items<T>) as unknown as Collection<N>;
     // return new Collection<N>(newItems);
     return this.setItems(newItems);
+  }
+
+  public static groupBy<T, Keys extends string[] = string[]>(items: Record<string, T>, fieldName: (keyof T & string) | string, defaultValue: string = '_root') {
+    return Object.entries(items).reduce((itemsByType, [index, item]) => {
+      const fieldNames = fieldName.split('.');
+      let nestedValue = item as any;
+
+      do {
+        const nestedFieldName = fieldNames.shift();
+        nestedValue = nestedFieldName ? (nestedValue[nestedFieldName] ?? defaultValue) : defaultValue;
+      } while (fieldNames.length);
+
+      (itemsByType as any)[nestedValue] ??= {};
+      (itemsByType as any)[nestedValue][index] = item;
+
+      return itemsByType;
+    }, {} as GroupedBy<T, Keys>);
+  }
+
+  public static deepMerge(...sources: any[]): any {
+    return sources.reduce((target, source) => {
+      if (Array.isArray(target) && Array.isArray(source)) return [...target, ...source];
+      if (target === null || typeof target !== 'object') return source;
+      if (source === null || typeof source !== 'object') return target;
+
+      const merged = { ...target };
+
+      for (const key in source) {
+        const itemIsArray = source[key] && Array.isArray(source[key]);
+        const itemIsRecord = source[key] && typeof source[key] === 'object';// && !itemIsArray;
+
+        merged[key] = itemIsRecord ? this.deepMerge(merged[key], source[key]) : source[key];
+        // merged[key] = itemIsArray ? [...merged[key], ...source[key]] : merged[key];
+      }
+
+      return merged;
+    });
+  }
+
+  public static collapse<T = any, D extends number = 0>(items: Record<string, Record<string, T>>, depth: D = 0 as D): Record<string, T> {
+    depth = Math.max(depth, 0) as D;
+
+    const dropLevel = (items: Record<string, T>, [_, item]: [string, Record<string, T>]) => Collection.deepMerge(items, item);
+    const collapsed = Object.entries(items).reduce(dropLevel, {} as Record<string, T>);
+
+    return depth ? this.collapse(collapsed as Record<string, T extends Record<string, any> ? T : never>, --depth) : collapsed;
   }
 
   setItem(value: T): void;

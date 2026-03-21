@@ -3,6 +3,7 @@ import populateTemplate from './template-reader';
 import send from '../adapters/llm-api-adapter';
 import api from '../../config/llm-api';
 import path from 'path';
+import Collection from '../helpers/Collection.ts';
 
 type PromptPayload = {
   type: 'message' | 'image';
@@ -11,7 +12,7 @@ type PromptPayload = {
 
 type PromptResponseId = string;
 
-type Prompt = {
+export type PromptRequest = {
   model: string;
   system_prompt: string;
   input: string | PromptPayload;
@@ -27,7 +28,7 @@ type Prompt = {
   previous_response_id?: PromptResponseId;
 };
 
-type Response = {
+export type PromptResponse = {
   model_instance_id: string;
   output: PromptPayload[];
   stats: {
@@ -40,6 +41,9 @@ type Response = {
   response_id?: PromptResponseId;
 };
 
+export type Variables = Record<string, any>;
+export type Result = Variables;
+
 export default abstract class PromptService {
   protected pathName?: string;
 
@@ -50,7 +54,7 @@ export default abstract class PromptService {
     return this.pathName ?? kebabCase(pathName);
   }
 
-  public async getTemplates(variables?: Record<string, any>) {
+  protected async getTemplates(variables: Variables = {}) {
     const action = this.getPath();
 
     const [systemPrompt, input] = await Promise.all([
@@ -74,7 +78,37 @@ export default abstract class PromptService {
     };
   }
 
-  public chat(prompt: Prompt) {
-    return send<Response>('chat', prompt);
+  protected chat(prompt: PromptRequest) {
+    return send<PromptResponse>('chat', prompt);
+  }
+
+  protected variableTransform(variables: Variables): Variables | Variables[] {
+    return variables;
+  }
+
+  public async generate(variables: Variables = {}) {
+    variables = this.variableTransform(variables);
+    const payloads = Array.isArray(variables) ? variables : [variables];
+    const results = await Promise.all(payloads.map((payload: Variables) => this.prompt(payload)));
+
+    return Collection.deepMerge(...results) as Variables;
+  }
+
+  protected async prompt(variables: Variables) {
+    const prompt = await this.getTemplates(variables);
+    const result = await this.chat(prompt);
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Prompt: ', prompt);
+      console.log('Result: ', result);
+    }
+
+    return this.parseResponse(result);
+  }
+
+  protected parseResponse(response: PromptResponse): Variables {
+    const content = response.output[0].content;
+
+    return { content };
   }
 }

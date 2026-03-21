@@ -15,7 +15,7 @@ module.exports = {
   },
   scheme: process.env.LLM_SCHEME ?? 'http',
   host: process.env.LLM_HOST ?? 'localhost',
-  port: process.env.LLM_PORT ?? 1234,
+  port: Number(process.env.LLM_PORT ?? 1234),
   actions: {
     chat: {
       verb: process.env.LLM_CHAT_VERB ?? 'POST',
