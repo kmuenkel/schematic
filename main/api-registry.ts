@@ -40,6 +40,8 @@ interface ApiRegistry {
 //   };
 // } satisfies ApiRegistry;
 
+const generationController = new GenerationController()
+
 export const apiRegistry = {
   debugLog: {
     mainMethod: 'handle',
@@ -48,7 +50,7 @@ export const apiRegistry = {
   },
   generate: {
     mainMethod: 'handle',
-    mainHandler: new GenerationController().generate,
+    mainHandler: generationController.generate.bind(generationController),
     renderMethod: 'invoke',
   },
 } satisfies ApiRegistry;
