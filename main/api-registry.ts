@@ -19,27 +19,6 @@ interface ApiRegistry {
   };
 }
 
-// const config = {
-//   debugLog: debugLog,
-//   generate: new GenerationController().generate,
-// } satisfies ApiRegistry | { [key: string]: ApiRegistry[string]['mainHandler'] };
-//
-// export const apiRegistry = Object.entries(config).reduce((registry: any, [key, value]) => {
-//   registry[key] = {
-//     mainMethod: value.mainMethod ?? 'handle',
-//     mainHandler: typeof value === 'function' ? value : value.mainHandler,
-//     renderMethod: value.renderMethod ?? 'invoke',
-//   };
-//
-//   return registry;
-// }, {}) as {
-//   [K in keyof typeof config]: {
-//     mainMethod: (typeof config)[K] extends { mainMethod: infer H } ? H : 'handle';
-//     mainHandler: (typeof config)[K] extends { mainHandler: infer H } ? H : (typeof config)[K];
-//     renderMethod: (typeof config)[K] extends { renderMethod: infer H } ? H : 'invoke';
-//   };
-// } satisfies ApiRegistry;
-
 const generationController = new GenerationController()
 
 export const apiRegistry = {
