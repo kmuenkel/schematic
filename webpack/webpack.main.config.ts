@@ -8,6 +8,7 @@ export const mainConfig: Configuration = {
    * This is the main entry point for your application, it's the first file
    * that runs in the main process.
    */
+  devtool: process.env.NODE_ENV === 'production' ? 'nosources-source-map' : 'source-map',
   entry: './electron/index.ts',
   // Put your normal webpack config below here
   module: {
@@ -16,5 +17,9 @@ export const mainConfig: Configuration = {
   plugins,
   resolve: {
     extensions: ['.js', '.ts', '.jsx', '.tsx', '.css', '.json'],
+  },
+  node: {
+    __dirname: true,
+    __filename: true,
   },
 };
