@@ -31,7 +31,7 @@ e.g. self-documenting practices like explicit parameter names, compartmentalized
 ### Install the app
 
 1. Download the project: `git clone https://github.com/kmuenkel/Apollon.git`
-2. Switch to the LLM branch (for now): `git branch llm-integration`
+2. Switch to the LLM branch (for now): `git checkout develop`
 3. Install project dependencies: `npm install`
 
 ### Run the app
