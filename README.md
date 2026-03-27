@@ -1,165 +1,71 @@
-# Apollon
+# Schematic
 
-[![GitHub Actions Status](https://github.com/ls1intum/Apollon/workflows/Build/badge.svg)](https://github.com/ls1intum/Apollon/actions?query=branch%3Adevelop+workflow%3ABuild)
-[![Dependencies status](https://img.shields.io/david/ls1intum/Apollon)](package.json)
-[![DevDependencies status](https://img.shields.io/david/dev/ls1intum/Apollon)](package.json)
-[![Documentation Status](https://readthedocs.org/projects/apollon-library/badge/?version=latest)](https://apollon-library.readthedocs.io/en/latest/?badge=latest)
-[![Codacy Badge](https://api.codacy.com/project/badge/Grade/ff48bab36a924471abcf61566563ffe6)](https://app.codacy.com/gh/ls1intum/Apollon?utm_source=github.com&utm_medium=referral&utm_content=ls1intum/Apollon&utm_campaign=Badge_Grade_Dashboard)
-[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/9bbbff1e8475480d92c80615ac2eddf6)](https://www.codacy.com/gh/ls1intum/Apollon?utm_source=github.com&utm_medium=referral&utm_content=ls1intum/Apollon&utm_campaign=Badge_Coverage)
+A UML modeling editor that can render the diagrams to code using local LLMs.
 
-[![Latest version)](https://img.shields.io/npm/v/@ls1intum/apollon)](https://www.npmjs.com/package/@ls1intum/apollon)
+(This is an MVP. A work in progress, and little-more than a proof of concept in its current state. Use at your own risk. And feedback would be appreciated.)
 
-A UML modeling editor written in React and TypeScript.
+## Purpose
 
-## Main Features
+This app runs using free, local LLM models. No subscription needed, no internet needed. The purpose of this app is to empower software Architects, allowing for front-loading thought and design of an application via UMLs, and leverage an LLM to render the scaffolded code per that spec. It does not design or think for you. The more effective your plans are, the cleaner the output.
 
-### Easy to use editor
-The user interface of Apollon is simple to use. 
-It works just like any other office and drawing tool that most users are familiar with. 
+e.g. self-documenting practices like explicit parameter names, compartmentalized behavior, and small functions, will allow for less wiggle-room in which to hallucinate. Future iterations will make this easier to achieve.
 
--   Select the diagram type you want to draw from the `Diagram Type` menu. This selection determines the availability of elements that the user can use while drawing their diagram, making it easier for users who are newly introduced to modeling.
--   Adding the element is as easy as dragging it from the elements menu and dropping it to the canvas. So is drawing the connection between them, simply drag and connect two or multiple elements.
--   Edit the text of any element by double-clicking on it. An easy-to-use menu will allow you to do so.
--   Supports dark/light themes for the editor.
--   Supports two languages: `German` and `English`.
--   Supports exporting the entire diagram or just selected elements of it.
+## Setup
 
-![Apollon features](/docs/images/features.gif "Apollon features")
+### Prepare a Model
 
-### Flexible layout features while drawing
-Apollon allows user to draw their diagram more flexibly.
-You can use keyboard shortcuts to copy, paste, delete and move the elements throughout the canvas.
-The layout of the connection is drawn automatically by the editor. 
-However, if you want to manually layout the relationship path, use the existing waypoints feature to do so.
-All you have to do is to hover over the relationship, and simply drag the displayed waypoint as required. 
-Elements of diagram can also be resized from all of its four corner.
+1. Install [LMStudio](https://lmstudio.ai) or [Ollama](https://docs.ollama.com/api/introduction). _LMStudio is the recommended method for those unfamiliar with LLM usage._
+2. Use LMStudio or Ollama to download and "load" (activate) the local LLM model of your choice. _This project was successfully tested on an M1 Mac using the `unsloth/qwen3-coder-30b-a3b-instruct` model with the `Q4_K_M` quantization._
+   1. [LMStudio Quickstart](https://lmstudio.ai/docs/app/basics)
+   2. [Ollama Quickstart](https://docs.ollama.com/quickstart) and [Model Library](https://ollama.com/library)
+3. Activate local hosting of the model.
+   1. [LMStudio Instructions](https://lmstudio.ai/docs/developer/core/server/serve-on-network)
+   2. [Ollama Instructions](https://docs.ollama.com/api/introduction)
 
-### Infinite Canvas
-Apollon provides an infinite canvas.
-With the availability of this canvas, you will never feel you're out of space while drawing your diagram.
-It also provides positioning rulers (grid) which can be used as a guideline to place your elements.
-All the elements are snapped perfectly to the grid.
+### Prepare Your Environment
 
-### Wide range of UML diagrams
-Apollon allows you to create a wide range of UML diagrams.
-Currently, it supports creating 11 different UML diagrams.
-The list of UML diagrams includes:
--   `Class Diagram`
--   `Object Diagram`
--   `Activity Diagram`
--   `Use Case Diagram`
--   `Communication Diagram`
--   `Component Diagram`
--   `Deployment Diagram`
--   `Petri Net Diagram`
--   `Reachability Graph`
--   `Syntax Tree`
--   `Flowchart`
+1. Install `node`. Options include:
+   1. [Brew (Mac)](https://formulae.brew.sh/formula/node)
+   2. Or from [Source](https://nodejs.org/en/download)
 
-### Integrate Apollon with other software
-Apollon can be integrated to any other Javascript application.
-It serves as the modeling editor for the widely used interactive learning platform called [Artemis](https://artemis.tum.de/).  
-It also provides the standalone version of the editor.
-You can try the standalone version of Apollon completey free and without the necessity of creating any account. 
-It is a web application that allows users to use Apollon editor directly from their browser with additional features, including but not limited to, sharing and exporting the diagram.
-It can be accessed via https://apollon.ase.in.tum.de.
+### Install the app
 
-The GitHub repository of its Standalone version is https://github.com/ls1intum/Apollon_standalone
+1. Download the project: `git clone https://github.com/kmuenkel/Apollon.git`
+2. Switch to the LLM branch (for now): `git branch llm-integration`
+3. Install project dependencies: `npm install`
 
-## Usage
+### Run the app
 
-Install the `@ls1intum/apollon` npm package using either [yarn](https://yarnpkg.com/) or [npm](https://www.npmjs.com/):
-
-```sh
-yarn add @ls1intum/apollon
-```
-
-```sh
-npm install @ls1intum/apollon
-```
-
-Import the `ApollonEditor` class, which is the default export of the npm package:
-
-```js
-import ApollonEditor from '@ls1intum/apollon';
-```
-
-Get hold of a DOM node and mount a new instance of the Apollon editor into it:
-
-```js
-const container = document.getElementById("...");
-const editor = new ApollonEditor(container);
-```
-
-To unmount the editor instance, call its `destroy()` method:
-
-```js
-editor.destroy();
-```
-
-For a complete overview of the API, please refer to the [lib/es6/index.d.ts] file.
-
-### ESModules and CommonJs
-
-Apollon provides both an ESModules, as well as CommonJS version to be included.
-They lay in `lib/es6` and `lib/es5` and the correct version should be resolved automatically.
-
-## Development Setup
-
-Clone the repository and change into the `Apollon` directory:
-
-```
-git clone https://github.com/ls1intum/Apollon.git
-cd Apollon
-```
-
-Install all node dependencies:
-
-```
-npm install
-```
-
-Launch the webpack-dev-server:
-
-```
+```shell
 npm run start
 ```
 
-The webpack-dev-server is now listening on [http://localhost:8888](http://localhost:8888). If you change a TypeScript file, webpack will automatically compile the code, bundle the application, and refresh the page in your browser.
+## Usage
 
-### Update dependencies
+Once you're satisfied with the current state of your UML, type in the name of the language you want it generated in, and click "Generate". It may take a minute or two. For this MVP, the process will be done when you see data-model info show up in the Dev-Tools Console.
 
-```
-npm install -g npm-check-updates
-npm run update
-```
+All generated code will appear in the `generations` folder within this project's root. Each set of generations will be in a subfolder therein that will be given a UUID as a name. Following that will be whatever directory structure the LLM deemed appropriate for each given entity. (Folder and namespace management will be available in later iterations of this project.)
 
-### Building the Docs
+# Acknowledgements
 
-To build the docs, you need [pip installed](https://pip.pypa.io/en/stable/installation/#). You neeed to build Apollon's type definitions before you can build the docs:
+The UI for this project originated from the fantastic work going on over at [Apollon](https://github.com/ls1intum/Apollon). Many thanks to their efforts for making this project possible.
 
-```bash
-npm run prepare
-```
+# Resources
 
-Then install necessary dependencies for the docs:
+- [SOLID Principles](https://www.geeksforgeeks.org/system-design/solid-principle-in-programming-understand-with-real-life-examples/)
+- [Design Patterns](https://refactoring.guru/design-patterns)
+- [Anti-patterns](https://en.wikipedia.org/wiki/List_of_software_anti-patterns)
+- [Avoiding `else`](https://developer20.com/elseless/)
+- [Avoiding `null`](https://blog.whoisjsonapi.com/why-we-should-avoid-null-in-software-development/)
 
-```bash
-npm run docs:prepare
-```
+# Licensing
 
-You can now build the docs:
+This project is dual-licensed as a consequence of its origins.
 
-```bash
-npm run docs:build
-```
+The UI was derived from [Apollon](https://github.com/ls1intum/Apollon), an open-source UML modeling tool developed by "TUM Applied Education Technologies" and released under the [MIT License](./LICENSE-MIT). That license permits broad reuse — including modification and redistribution — as long as the original copyright notice is preserved. It places no restrictions on how derivative works are licensed.
 
-The docs will be built and put into `docs/build/html`.
+All modifications to the original Apollon code, as well as all new work in this project (such as the LLM integration, code generation pipeline, backend wiring, and related tooling), were authored by "Last Stop Software LLC" and are released under the [GNU General Public License v3.0](./LICENSE-GPL). The GPL is a "copyleft" license: it guarantees that this software and any derivative works remain freely available, and that recipients have the right to inspect, modify, and redistribute the source code under the same terms.
 
-You can also serve the docs locally:
+The two licenses are compatible in this direction — MIT code can be incorporated into a GPL-licensed work. The reverse is not always true. If you fork or redistribute this project, the GPL terms govern the combined work, and the original MIT copyright notice must be retained.
 
-```bash
-npm run docs:watch
-```
-
-The docs will be served on `localhost:8088`. This script will also watch for changes in the docs and rebuild them automatically.
+See [LICENSE](./LICENSE) for a summary, [LICENSE-MIT](./LICENSE-MIT) for the original Apollon terms, and [LICENSE-GPL](./LICENSE-GPL) for the terms covering Last Stop Software LLC's contributions.

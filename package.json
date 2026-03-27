@@ -1,15 +1,22 @@
 {
-  "name": "@ls1intum/apollon",
+  "name": "@kmuenkel/schematic",
   "version": "3.4.6",
-  "description": "A lightweight UML diagram editor for web applications",
-  "homepage": "https://github.com/ls1intum/apollon#readme",
-  "bugs": "https://github.com/ls1intum/apollon/issues",
-  "license": "MIT",
+  "description": "A UML diagram editor and code generator",
+  "homepage": "https://github.com/kmuenkel/schematic#readme",
+  "bugs": "https://github.com/kmuenkel/schematic.git/issues",
+  "license": "(MIT AND GPL-3.0-or-later)",
   "author": {
-    "name": "Stephan Krusche",
-    "email": "krusche@tum.de",
-    "url": "https://aet.cit.tum.de/krusche"
+    "name": "Last Stop Software LLC",
+    "email": "kmuenkel@laststopsoftware.com",
+    "url": "https://laststopsoftware.com"
   },
+  "contributors": [
+    {
+      "name": "Stephan Krusche",
+      "email": "krusche@tum.de",
+      "url": "https://aet.cit.tum.de/krusche"
+    }
+  ],
   "main": ".webpack/main",
   "module": "lib/es6/index.js",
   "typings": "lib/es6/index.d.ts",
@@ -31,7 +38,7 @@
   "scripts": {
     "postinstall": "husky",
     "serve": "webpack serve --config ./webpack/webpack.dev.js",
-    "build": "rm -rf dist && webpack --config ./webpack/webpack.prod.js",
+    "build": "rm -rf dist && webpack --config ./webpack/webpack.prod.js && npm run init",
     "lint": "npm run lint:ts && npm run lint:css",
     "lint:ts": "eslint \"src/main/**/*.{ts,tsx,js,jsx}\"",
     "lint:css": "stylelint \"src/**/*.{css,scss}\" --allow-empty-input",
@@ -50,6 +57,7 @@
     "docs:prepare": "npm run docs:copy-api && cd docs && pip3 install -r requirements.txt",
     "docs:build": "cd docs && make clean && make html",
     "docs:watch": "npm run docs:build && serve -p 8088 docs/build/html & chokidar \"docs/source/**/*\" \"docs/images/**/*\" -c \"npm run docs:build\"",
+    "init": "[ -f .env ] || cp .env.example .env",
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make",
