@@ -6,6 +6,7 @@ const config: StorybookConfig = {
     "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
   ],
   "addons": [
+    "@storybook/addon-essentials",
     "@storybook/addon-webpack5-compiler-swc",
     "@storybook/addon-a11y",
     "@storybook/addon-docs",
